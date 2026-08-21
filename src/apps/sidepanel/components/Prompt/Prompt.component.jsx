@@ -4,6 +4,7 @@ import ColoredText from '@src/components/ColoredText'
 import useDebouncedCallback from '@src/hooks/useDebouncedCallback'
 import useStorage from '@src/hooks/useStorage'
 import Logo from '@src/icons/Logo.icon'
+import storage from '@src/libs/storage'
 
 import { eventNames } from '@sidepanel/constants/events.constants'
 import { configInputIds } from '@src/constants/config.constants'
@@ -46,7 +47,7 @@ export const Prompt = ({
 
   const overlayRef = useRef(null)
 
-  const [prompts, setPrompts] = useStorage({ key: storageKeys.PROMPTS })
+  const [prompts] = useStorage({ key: storageKeys.PROMPTS })
   const [config] = useStorage({ key: storageKeys.CONFIG })
 
   const historialSize = config.getValueById(configInputIds.HISTORIAL_SIZE)
@@ -94,10 +95,10 @@ export const Prompt = ({
   }
 
   const addHistoryValueConditionally = targetValue => {
-    setPrompts(history => {
-      const lastHistoryValue = history.at(-1)
+    storage.set(storageKeys.PROMPTS, oldPrompts => {
+      const lastHistoryValue = oldPrompts.at(-1)
       const isRepeatedAtEnd = lastHistoryValue === targetValue
-      const newHistory = isRepeatedAtEnd ? history : [...history, targetValue]
+      const newHistory = isRepeatedAtEnd ? oldPrompts : [...oldPrompts, targetValue]
 
       return newHistory.slice(historialSize * -1)
     })

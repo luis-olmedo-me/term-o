@@ -3,9 +3,8 @@
   z-index: 1;
   transition: box-shadow 0.2s ease-in-out;
   cursor: text;
-  box-shadow: 0 calc($space-550 * -1) $space-400 calc($space-400 * -1) $colors-background;
   background-color: transparent;
-  padding: $space-200 $space-400 $space-200 $space-400;
+  padding: $space-200 $space-400 0.5em $space-400;
   color: $colors-foreground;
   word-break: break-all;
 }

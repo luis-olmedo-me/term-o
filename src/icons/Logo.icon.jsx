@@ -5,7 +5,7 @@ import { storageKeys } from '@src/constants/storage.constants'
 import { getColorsByTheme } from '@src/helpers/icon.helpers'
 
 const Logo = ({ size, className, monocromatic }) => {
-  const [config] = useStorage({ key: storageKeys.CONFIG })
+  const config = useStorage({ key: storageKeys.CONFIG })
 
   const theme = config.theme
   const colors = getColorsByTheme({ theme })

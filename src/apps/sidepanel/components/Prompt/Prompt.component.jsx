@@ -47,8 +47,8 @@ export const Prompt = ({
 
   const overlayRef = useRef(null)
 
-  const [prompts] = useStorage({ key: storageKeys.PROMPTS })
-  const [config] = useStorage({ key: storageKeys.CONFIG })
+  const prompts = useStorage({ key: storageKeys.PROMPTS })
+  const config = useStorage({ key: storageKeys.CONFIG })
 
   const historialSize = config.getValueById(configInputIds.HISTORIAL_SIZE)
 

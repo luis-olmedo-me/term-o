@@ -24,11 +24,11 @@ import {
 export const Terminal = () => {
   const inputRef = useRef(null)
 
-  const [tab] = useStorage({ key: storageKeys.TAB })
-  const [aliases] = useStorage({ key: storageKeys.ALIASES })
-  const [config] = useStorage({ key: storageKeys.CONFIG })
-  const [queue] = useStorage({ key: storageKeys.QUEUE })
-  const [addons] = useStorage({ key: storageKeys.ADDONS })
+  const tab = useStorage({ key: storageKeys.TAB })
+  const aliases = useStorage({ key: storageKeys.ALIASES })
+  const config = useStorage({ key: storageKeys.CONFIG })
+  const queue = useStorage({ key: storageKeys.QUEUE })
+  const addons = useStorage({ key: storageKeys.ADDONS })
 
   const rawContext = config.getValueById(configInputIds.CONTEXT)
   const statusIndicator = config.getValueById(configInputIds.STATUS_INDICATOR)

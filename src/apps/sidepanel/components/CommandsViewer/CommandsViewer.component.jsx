@@ -33,7 +33,8 @@ export const CommandsViewer = ({ commands }) => {
 
   const [expandedIds, setExpandedIds] = useState([])
 
-  const [config] = useStorage({ key: storageKeys.CONFIG })
+  const config = useStorage({ key: storageKeys.CONFIG })
+
   const statusIndicator = config.getValueById(configInputIds.STATUS_INDICATOR)
   const hasStatusBar = config.getValueById(configInputIds.STATUS_BAR)
   const hasStatusLight = config.getValueById(configInputIds.STATUS_LIGHT)

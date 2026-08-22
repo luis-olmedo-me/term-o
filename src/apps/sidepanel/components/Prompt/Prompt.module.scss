@@ -3,6 +3,7 @@
   z-index: 1;
   transition: box-shadow 0.2s ease-in-out;
   cursor: text;
+  border-top: $space-50 solid with-opacity($colors-brightBlack, 0.2);
   background-color: transparent;
   padding: $space-200 $space-400 0.5em $space-400;
   color: $colors-foreground;
@@ -30,8 +31,9 @@
 
 .prompt__input_line {
   display: flex;
+  align-items: center;
   gap: $space-200;
-  margin-top: $space-100;
+  margin-top: 0.5em;
   color: $colors-foreground;
 }
 

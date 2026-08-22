@@ -18,7 +18,8 @@ import {
   terminal__header,
   terminal__header_dropdown,
   terminal__header_dropdown_button,
-  terminal__header_dropdown_options
+  terminal__header_dropdown_options,
+  terminal__logs
 } from './Terminal.module.scss'
 
 export const Terminal = () => {
@@ -85,7 +86,9 @@ export const Terminal = () => {
         />
       </header>
 
-      <CommandsViewer commands={queue.value} />
+      <div className={terminal__logs}>
+        <CommandsViewer commands={queue.value} />
+      </div>
 
       <Prompt
         inputRef={inputRef}

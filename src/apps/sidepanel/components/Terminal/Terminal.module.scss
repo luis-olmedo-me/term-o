@@ -12,6 +12,7 @@
   position: relative;
   justify-content: end;
   z-index: 1;
+  border-bottom: $space-50 solid with-opacity($colors-brightBlack, 0.2);
   padding: 0;
 }
 
@@ -26,4 +27,11 @@
     border-width: $space-50 0 $space-50 $space-50;
     border-radius: $radius-200 0 0 $radius-200;
   }
+}
+
+.terminal__logs {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  background-color: with-opacity($colors-brightBlack, 0.05);
 }

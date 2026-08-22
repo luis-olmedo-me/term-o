@@ -48,6 +48,18 @@
     }
   }
 
+  &___mod_separated {
+    border-bottom: $space-50 dashed with-opacity($colors-brightBlack, 0.2);
+    padding-block: $space-400;
+
+    &:first-child {
+      border-top: $space-50 dashed with-opacity($colors-brightBlack, 0.2);
+    }
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
   &___mod_truncated {
     display: flex;
     flex-direction: column;

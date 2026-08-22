@@ -21,6 +21,7 @@ import {
   viewer,
   viewer__command,
   viewer__command___mod_lighted,
+  viewer__command___mod_separated,
   viewer__command___mod_truncated,
   viewer__command_auto,
   viewer__line,
@@ -41,6 +42,7 @@ export const CommandsViewer = ({ commands }) => {
   const hasAssistedSelection = config.getValueById(configInputIds.ASSISTED_SELECTION)
   const isTruncated = config.getValueById(configInputIds.LINE_TRUNCATION)
   const canCopyOnSelection = config.getValueById(configInputIds.COPY_ON_SELECTION)
+  const hasSeparator = config.getValueById(configInputIds.COMMAND_SEPARATOR)
 
   useEffect(
     function listenUpdates() {
@@ -109,6 +111,7 @@ export const CommandsViewer = ({ commands }) => {
                 ${getClassNameByIndicator(statusIndicator)}
                 ${hasStatusBar ? getClassNameByOrigin(command.origin) : ''}
                 ${hasStatusLight ? viewer__command___mod_lighted : ''}
+                ${hasSeparator ? viewer__command___mod_separated : ''}
                 ${isTruncated ? viewer__command___mod_truncated : ''}
               `}
             >

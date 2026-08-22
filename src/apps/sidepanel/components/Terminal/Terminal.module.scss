@@ -3,7 +3,7 @@
   position: relative;
   flex-direction: column;
   transition: background-color 0.2s ease-in-out;
-  background-color: $colors-background;
+  background-color: with-opacity($colors-brightBlack, 0.05);
   height: 100vh;
 }
 
@@ -13,6 +13,7 @@
   justify-content: end;
   z-index: 1;
   border-bottom: $space-50 solid with-opacity($colors-brightBlack, 0.2);
+  background-color: $colors-background;
   padding: 0;
 }
 
@@ -27,11 +28,4 @@
     border-width: $space-50 0 $space-50 $space-50;
     border-radius: $radius-200 0 0 $radius-200;
   }
-}
-
-.terminal__logs {
-  display: flex;
-  flex-grow: 1;
-  flex-direction: column;
-  background-color: with-opacity($colors-brightBlack, 0.05);
 }

@@ -5,6 +5,7 @@
   cursor: text;
   border-top: $space-50 solid with-opacity($colors-brightBlack, 0.2);
   background-color: transparent;
+  background-color: $colors-background;
   padding: $space-200 $space-400 0.5em $space-400;
   color: $colors-foreground;
   word-break: break-all;

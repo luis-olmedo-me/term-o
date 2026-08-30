@@ -8,6 +8,7 @@ export const Button = ({
   onClick,
   variant,
   size = buttonSizes.NORMAL,
+  iconSize = iconSizes.SM,
   Icon = null,
   selected = false,
   className = '',
@@ -26,11 +27,11 @@ export const Button = ({
         ${className}
       `}
     >
-      {isIconOnLeft && Icon && <Icon size={iconSizes.SM} />}
+      {isIconOnLeft && Icon && <Icon size={iconSize} />}
 
       {value && <span>{value}</span>}
 
-      {!isIconOnLeft && Icon && <Icon size={iconSizes.SM} />}
+      {!isIconOnLeft && Icon && <Icon size={iconSize} />}
     </button>
   )
 }
@@ -43,5 +44,6 @@ Button.propTypes = {
   variant: String,
   className: String,
   iconOrientation: String,
-  size: String
+  size: String,
+  iconSize: String
 }

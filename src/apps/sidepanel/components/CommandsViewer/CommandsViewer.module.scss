@@ -33,17 +33,20 @@
 
 .viewer__command_wrapper {
   position: relative;
-  padding-left: $space-400;
 
-  &::before {
-    position: absolute;
-    top: $space-200;
-    bottom: $space-200;
-    left: 0;
-    border-radius: 0 $radius-200 $radius-200 0;
-    background-color: with-opacity($colors-brightBlack, 0.4);
-    width: $space-400;
-    content: '';
+  &___mod_event {
+    padding-left: $space-400;
+
+    &::before {
+      position: absolute;
+      top: $space-200;
+      bottom: $space-200;
+      left: 0;
+      border-radius: 0 $radius-200 $radius-200 0;
+      background-color: with-opacity($colors-brightBlack, 0.4);
+      width: $space-400;
+      content: '';
+    }
   }
 
   &___mod_separated {

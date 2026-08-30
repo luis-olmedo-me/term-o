@@ -27,6 +27,7 @@ import {
   viewer__command___mod_lighted,
   viewer__command___mod_truncated,
   viewer__command_wrapper,
+  viewer__command_wrapper___mod_event,
   viewer__command_wrapper___mod_separated,
   viewer__line,
   viewer__line___mod_truncated,
@@ -110,6 +111,7 @@ export const CommandsViewer = ({ commands }) => {
               key={command.id}
               className={`
                 ${viewer__command_wrapper}
+                ${isEvent ? viewer__command_wrapper___mod_event : ''}
                 ${hasSeparator ? viewer__command_wrapper___mod_separated : ''}
               `}
             >

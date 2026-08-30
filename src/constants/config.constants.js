@@ -38,7 +38,6 @@ export const configInputIds = {
   EXPORT_CONFIGURATION: 'export-configuration',
   IMPORT_CONFIGURATION: 'import-configuration',
   STATUS_INDICATOR: 'status-indicator',
-  STATUS_BAR: 'status-bar', // FIXME: Remove it
   STATUS_LIGHT: 'status-light',
   LINE_TRUNCATION: 'line-truncation',
   ASSISTED_SELECTION: 'assisted-selection',
@@ -76,7 +75,6 @@ export const configDefaultValues = {
   [configInputIds.RESET_CONFIGURATION]: 'Reset',
   [configInputIds.CLEAR_USER_DATA]: 'Restore',
   [configInputIds.STATUS_INDICATOR]: statusIndicators.DOT,
-  [configInputIds.STATUS_BAR]: true,
   [configInputIds.STATUS_LIGHT]: false,
   [configInputIds.COMMAND_SEPARATOR]: true
 }
@@ -263,17 +261,6 @@ export const defaultConfigSections = [
         options: [],
         validations: [],
         value: configDefaultValues[configInputIds.FONT_FAMILY]
-      },
-      {
-        id: configInputIds.STATUS_BAR,
-        name: 'Status bar',
-        description: 'Display the status bar in the terminal prompt.',
-        type: availableInputTypes.BOOLEAN,
-        postFix: null,
-        iconButton: null,
-        options: [],
-        validations: [],
-        value: configDefaultValues[configInputIds.STATUS_BAR]
       },
       {
         id: configInputIds.STATUS_LIGHT,

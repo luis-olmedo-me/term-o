@@ -101,6 +101,15 @@
     display: flex;
     flex-direction: column;
   }
+  &___mod_collapsed {
+    &::before {
+      display: none;
+    }
+    &::after {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+  }
 
   &___status_done::after {
     color: $colors-brightGreen;

@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 
 import ColoredText from '@src/components/ColoredText'
 import useStorage from '@src/hooks/useStorage'
+import Chevron from '@src/icons/Chevron.icon'
 
 import { commandStatuses, origins } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
+import { iconSizes } from '@src/constants/icon.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { fillTemplate } from '@src/helpers/string.helpers'
 import { global__scrollable } from '@styles/global.module.scss'
@@ -12,18 +14,20 @@ import { AUTOMATED_COMMAND_LABEL } from './CommandsViewer.constants'
 import {
   getCaretOffset,
   getClassNameByIndicator,
-  getClassNameByOrigin,
   getClassNameByStatus,
   getTokenAt,
   selectToken
 } from './CommandsViewer.helpers'
 import {
+  command__button,
+  command__mark,
+  command__mark___state_open,
   viewer,
   viewer__command,
   viewer__command___mod_lighted,
-  viewer__command___mod_separated,
   viewer__command___mod_truncated,
-  viewer__command_auto,
+  viewer__command_wrapper,
+  viewer__command_wrapper___mod_separated,
   viewer__line,
   viewer__line___mod_truncated,
   viewer__static_line
@@ -37,7 +41,6 @@ export const CommandsViewer = ({ commands }) => {
   const config = useStorage({ key: storageKeys.CONFIG })
 
   const statusIndicator = config.getValueById(configInputIds.STATUS_INDICATOR)
-  const hasStatusBar = config.getValueById(configInputIds.STATUS_BAR)
   const hasStatusLight = config.getValueById(configInputIds.STATUS_LIGHT)
   const hasAssistedSelection = config.getValueById(configInputIds.ASSISTED_SELECTION)
   const isTruncated = config.getValueById(configInputIds.LINE_TRUNCATION)
@@ -103,69 +106,80 @@ export const CommandsViewer = ({ commands }) => {
           const isExpanded = !isAuto || expandedIds.includes(command.id)
 
           return (
-            <article
+            <div
               key={command.id}
               className={`
-                ${viewer__command}
-                ${getClassNameByStatus(command.status)}
-                ${getClassNameByIndicator(statusIndicator)}
-                ${hasStatusBar ? getClassNameByOrigin(command.origin) : ''}
-                ${hasStatusLight ? viewer__command___mod_lighted : ''}
-                ${hasSeparator ? viewer__command___mod_separated : ''}
-                ${isTruncated ? viewer__command___mod_truncated : ''}
+                ${viewer__command_wrapper}
+                ${hasSeparator ? viewer__command_wrapper___mod_separated : ''}
               `}
             >
-              {isAuto && (
-                <span
-                  className={viewer__command_auto}
-                  onClick={() => toggleExpandedById(command.id)}
-                />
-              )}
-
-              {isAuto && isEvent && (
-                <p className={viewer__static_line}>
-                  <ColoredText value={fillTemplate(AUTOMATED_COMMAND_LABEL, command.event)} />
-                </p>
-              )}
-
-              {isExpanded && (
-                <p onMouseUp={handleLineMouseUp} className={viewer__line}>
-                  <ColoredText value={command.context} />
-                </p>
-              )}
-
-              {isExpanded && (
-                <p
-                  onMouseUp={handleLineMouseUp}
-                  className={`
-                  ${viewer__line}
-                  ${isTruncated ? viewer__line___mod_truncated : ''}
+              <article
+                className={`
+                  ${viewer__command}
+                  ${getClassNameByStatus(command.status)}
+                  ${getClassNameByIndicator(statusIndicator)}
+                  ${hasStatusLight ? viewer__command___mod_lighted : ''}
+                  ${isTruncated ? viewer__command___mod_truncated : ''}
                 `}
-                >
-                  {command.title}
-                </p>
-              )}
+              >
+                {isAuto && isEvent && (
+                  <p className={viewer__static_line}>
+                    <ColoredText value={fillTemplate(AUTOMATED_COMMAND_LABEL, command.event)} />
 
-              {isExpanded &&
-                command.logs.map((log, index) => {
-                  const isLastItem = index === command.logs.length - 1
-                  const isLastErrorMessage = isLastItem && hasErrorMessage
-                  const isTruncatedMessage = isTruncated && !isLastErrorMessage
-
-                  return (
-                    <p
-                      key={`${commandIndex}-${index}`}
-                      onMouseUp={handleLineMouseUp}
-                      className={`
-                      ${viewer__line}
-                      ${isTruncatedMessage ? viewer__line___mod_truncated : ''}
-                    `}
+                    <button
+                      className={command__button}
+                      onClick={() => toggleExpandedById(command.id)}
                     >
-                      <ColoredText value={log} />
-                    </p>
-                  )
-                })}
-            </article>
+                      <Chevron
+                        size={iconSizes.XXS}
+                        className={`
+                          ${command__mark}
+                          ${isExpanded ? command__mark___state_open : ''}
+                        `}
+                      />
+                    </button>
+                  </p>
+                )}
+
+                {isExpanded && (
+                  <p onMouseUp={handleLineMouseUp} className={viewer__line}>
+                    <ColoredText value={command.context} />
+                  </p>
+                )}
+
+                {isExpanded && (
+                  <p
+                    onMouseUp={handleLineMouseUp}
+                    className={`
+                      ${viewer__line}
+                      ${isTruncated ? viewer__line___mod_truncated : ''}
+                    `}
+                  >
+                    {command.title}
+                  </p>
+                )}
+
+                {isExpanded &&
+                  command.logs.map((log, index) => {
+                    const isLastItem = index === command.logs.length - 1
+                    const isLastErrorMessage = isLastItem && hasErrorMessage
+                    const isTruncatedMessage = isTruncated && !isLastErrorMessage
+
+                    return (
+                      <p
+                        key={`${commandIndex}-${index}`}
+                        onMouseUp={handleLineMouseUp}
+                        className={`
+                          ${viewer__line}
+                          ${isTruncatedMessage ? viewer__line___mod_truncated : ''}
+                        `}
+                      >
+                        <ColoredText value={log} />
+                      </p>
+                    )
+                  })}
+              </article>
+            </div>
           )
         })}
       </section>

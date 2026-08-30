@@ -38,7 +38,7 @@ export const configInputIds = {
   EXPORT_CONFIGURATION: 'export-configuration',
   IMPORT_CONFIGURATION: 'import-configuration',
   STATUS_INDICATOR: 'status-indicator',
-  STATUS_BAR: 'status-bar',
+  STATUS_BAR: 'status-bar', // FIXME: Remove it
   STATUS_LIGHT: 'status-light',
   LINE_TRUNCATION: 'line-truncation',
   ASSISTED_SELECTION: 'assisted-selection',

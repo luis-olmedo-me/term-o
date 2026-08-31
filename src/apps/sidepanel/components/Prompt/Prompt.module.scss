@@ -1,3 +1,5 @@
+@use '@styles/animations.module' as *;
+
 .prompt {
   position: relative;
   z-index: 1;
@@ -28,6 +30,14 @@
 .prompt__mark {
   font-size: $fontSize-50;
   line-height: $lineHeight-100;
+}
+
+.prompt__mark_logo {
+  display: inline-block;
+
+  &___mod_loading {
+    animation: breathe 1.5s linear infinite;
+  }
 }
 
 .prompt__input_line {

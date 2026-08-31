@@ -20,6 +20,8 @@ import {
   prompt__line___state_loading,
   prompt__line___state_requesting,
   prompt__mark,
+  prompt__mark_logo,
+  prompt__mark_logo___mod_loading,
   prompt__overlay,
   prompt__real_input,
   prompt__real_input___state_loading,
@@ -210,7 +212,14 @@ export const Prompt = ({
         {historialIndex ? (
           <span className={prompt__mark}>{historialIndex}</span>
         ) : (
-          <Logo size={iconSizes.XS} monocromatic={!isLoading} />
+          <Logo
+            size={iconSizes.XS}
+            monocromatic={!isLoading}
+            className={`
+              ${prompt__mark_logo}
+              ${isLoading ? prompt__mark_logo___mod_loading : ''}
+            `}
+          />
         )}
 
         <div className={prompt__input}>

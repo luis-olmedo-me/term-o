@@ -122,7 +122,8 @@
     color: $colors-brightWhite;
   }
 
-  &___indicator_none.viewer__command___mod_auto {
+  &___indicator_none.viewer__command___mod_auto,
+  &___indicator_dot.viewer__command___mod_auto {
     padding: 0 $space-400 0 $space-600;
   }
   &___indicator_none::after,

@@ -24,6 +24,7 @@ import {
   command__mark___state_open,
   viewer,
   viewer__command,
+  viewer__command___mod_auto,
   viewer__command___mod_collapsed,
   viewer__command___mod_lighted,
   viewer__command___mod_truncated,
@@ -124,6 +125,7 @@ export const CommandsViewer = ({ commands }) => {
                   ${hasStatusLight ? viewer__command___mod_lighted : ''}
                   ${isTruncated ? viewer__command___mod_truncated : ''}
                   ${isAuto && !isExpanded ? viewer__command___mod_collapsed : ''}
+                  ${isAuto ? viewer__command___mod_auto : ''}
                 `}
               >
                 {isAuto && isEvent && (

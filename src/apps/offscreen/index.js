@@ -76,18 +76,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const { line, tab, context, isTermOpen, origin, event } = message.payload
 
   if (
+    !tab ||
     !sender.url?.startsWith(extensionOrigin) ||
     message.commandId === null ||
     typeof line !== 'string' ||
-    !tab ||
     typeof tab !== 'object' ||
     typeof context !== 'string' ||
-    typeof origin !== 'string' ||
-    (event !== null && typeof event !== 'object')
+    typeof origin !== 'string'
   ) {
-    sendResponse(
-      createCommandResponse(message, { error: 'Invalid offscreen command request.' })
-    )
+    sendResponse(createCommandResponse(message, { error: 'Invalid offscreen command request.' }))
     return
   }
 

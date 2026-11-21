@@ -202,7 +202,7 @@ class ProcessManager {
     })
   }
 
-  getStorageValue(key) {
+  getStorageValue({ key }) {
     return createWorkerProcessRequest({
       type: processNames.GET_STORAGE_VALUE,
       defaultResponse: null,

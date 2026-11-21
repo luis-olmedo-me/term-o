@@ -7,10 +7,10 @@ import { unquotify } from '@src/helpers/string.helpers'
 import { cleanTabId } from '@src/helpers/tabs.helpers'
 
 export const urlHandler = async command => {
-  const storage = command.get('storage')
   const P = name => command.props[name]
 
-  let tabId = storage.get(storageKeys.TAB).id
+  const tab = await processManager.getStorageValue({ key: storageKeys.TAB })
+  let tabId = tab.id
 
   if (P`tab-id`) {
     command.log(['"Connecting to the tab."'])

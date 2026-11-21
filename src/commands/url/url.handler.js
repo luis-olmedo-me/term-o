@@ -14,7 +14,8 @@ export const urlHandler = async command => {
 
   if (P`tab-id`) {
     command.log(['"Connecting to the tab."'])
-    const validTab = await processManager.getTab(cleanTabId(P`tab-id`))
+    const newTabId = cleanTabId(P`tab-id`)
+    const validTab = await processManager.getTab({ tabId: newTabId })
 
     tabId = validTab.id
   }

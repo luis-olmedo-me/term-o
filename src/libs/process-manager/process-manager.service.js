@@ -210,7 +210,7 @@ class ProcessManager {
     })
   }
 
-  setStorageValue(key, value) {
+  setStorageValue({ key, value }) {
     return createWorkerProcessRequest({
       type: processNames.SET_STORAGE_VALUE,
       defaultResponse: null,
@@ -218,7 +218,7 @@ class ProcessManager {
     })
   }
 
-  getTab(tabId) {
+  getTab({ tabId }) {
     return createWorkerProcessRequest({
       type: processNames.GET_TAB,
       defaultResponse: null,

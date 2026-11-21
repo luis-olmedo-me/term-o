@@ -4,6 +4,11 @@ import Storage from '@src/libs/storage/manual'
 
 import { getCurrentTab, getTab } from '@src/browser-api/tabs.api'
 import { bannerTypes } from '@src/constants/banners.constants'
+import {
+  commandMessageTypes,
+  createCommandMessage,
+  isCommandMessage
+} from '@src/constants/command-messages.constants'
 import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { executeNextQueuedCommand } from './queue.runner'
@@ -47,6 +52,36 @@ const ensureOffscreenIsActive = async () => {
   }
 }
 
+const runCommandInOffscreen = async payload => {
+  await ensureOffscreenIsActive()
+
+  const message = createCommandMessage({
+    type: commandMessageTypes.RUN_COMMAND,
+    commandId: payload.commandId,
+    payload
+  })
+  const response = await chrome.runtime.sendMessage(message)
+
+  if (
+    !isCommandMessage(response) ||
+    response.type !== commandMessageTypes.RESPONSE ||
+    response.requestId !== message.requestId ||
+    response.commandId !== message.commandId
+  ) {
+    throw new Error('The offscreen document returned an invalid command response.')
+  }
+
+  if (!response.payload.ok) {
+    throw new Error(String(response.payload.error || 'The offscreen command failed.'))
+  }
+
+  if (!response.payload.data || typeof response.payload.data !== 'object') {
+    throw new Error('The offscreen document returned no command result.')
+  }
+
+  return response.payload.data
+}
+
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
 
 chrome.tabs.onActivated.addListener(async activeInfo => {
@@ -83,7 +118,12 @@ chrome.storage.onChanged.addListener(async changes => {
 
   const isValidUpdate = storageInstance.handleStorageChanges(changes)
   if (hasQueueChanges && isValidUpdate) {
-    await executeNextQueuedCommand({ storage, commandParser, isTermOpen: !!sidePanelPort })
+    await executeNextQueuedCommand({
+      storage,
+      commandParser,
+      isTermOpen: !!sidePanelPort,
+      runCommandInOffscreen
+    })
   }
 })
 

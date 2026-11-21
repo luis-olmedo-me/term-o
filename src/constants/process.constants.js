@@ -4,6 +4,7 @@ export const processNames = {
   CREATE_ELEMENT: 'create-element',
   CREATE_NOTIFICATION: 'create-notification',
   DISPATCH_TAB_EVENT: 'dispatch-tab-event',
+  SEND_TO_TAB: 'send-to-tab',
   EXECUTE_CODE: 'execute-code',
   EXECUTE_COMMAND: 'execute-command',
   FIND_DOM_ELEMENT: 'find-dom-element',

@@ -1,3 +1,4 @@
+import { processNames } from '@src/constants/process.constants'
 import { overwriteMessage } from '@src/helpers/messages.helpers'
 
 const createWorkerRequest = ({ tabId, type, data, defaultResponse }) => {
@@ -17,8 +18,16 @@ const createWorkerRequest = ({ tabId, type, data, defaultResponse }) => {
       resolve(hasData ? response.data : defaultResponse)
     }
 
-    if (tabId) chrome.tabs.sendMessage(tabId, { type, data }, callback)
-    else chrome.runtime.sendMessage({ type, data }, callback)
+    // FIXME: Remove this check when the background process is fully migrated to use the new process manager.
+    if (tabId && typeof chrome.tabs?.sendMessage === 'function') {
+      chrome.tabs.sendMessage(tabId, { type, data }, callback)
+    } else {
+      const request = tabId
+        ? { type: processNames.SEND_TO_TAB, data: { data: { tabId, type, data } } }
+        : { type, data }
+
+      chrome.runtime.sendMessage(request, callback)
+    }
   })
 }
 export const createWorkerProcessRequest = ({ tabId, type, data, defaultResponse }) => {

@@ -6,7 +6,7 @@ import { getCurrentTab, getTab } from '@src/browser-api/tabs.api'
 import { bannerTypes } from '@src/constants/banners.constants'
 import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
-import { createContext } from '@src/helpers/contexts.helpers'
+import { executeNextQueuedCommand } from './queue.runner'
 import processHandlers from './process-handlers'
 
 let storageInstance
@@ -33,39 +33,6 @@ const getCommandParser = storage => {
   commandParserInstance.setExternalBases(externalBases)
 
   return commandParserInstance
-}
-
-const handleQueueChange = async (storage, commandParser) => {
-  const queue = storage.get(storageKeys.QUEUE)
-  const queueItem = queue.next()
-
-  if (queue.isExecuting || !queueItem) return
-
-  const originalTab = storage.get(storageKeys.TAB)
-  const config = storage.get(storageKeys.CONFIG)
-
-  const id = queueItem.id
-  const tab = queueItem.tab || originalTab
-  const origin = queueItem.origin
-  const event = queueItem.event
-
-  if (queueItem.tab) storage.set(storageKeys.TAB, queueItem.tab)
-
-  const contextInputValue = config.getValueById(configInputIds.CONTEXT)
-  const isTermOpen = !!sidePanelPort
-
-  const context = createContext(contextInputValue, tab)
-  const commandList = commandParser.read(queueItem.line)
-
-  if (event) commandList.preloadParams(event.params)
-  commandList.share({ storage, isTermOpen, context, origin, event, commandList })
-  queue.change(id, commandList.toJSON({ flat: true }))
-  commandList.addEventListener('update', () => queue.change(id, commandList.toJSON({ flat: true })))
-
-  await commandList.execute()
-
-  if (queueItem.tabId) storage.set(storageKeys.TAB, originalTab)
-  queue.complete(queueItem.id)
 }
 
 const ensureOffscreenIsActive = async () => {
@@ -115,7 +82,9 @@ chrome.storage.onChanged.addListener(async changes => {
   const commandParser = getCommandParser(storage)
 
   const isValidUpdate = storageInstance.handleStorageChanges(changes)
-  if (hasQueueChanges && isValidUpdate) await handleQueueChange(storage, commandParser)
+  if (hasQueueChanges && isValidUpdate) {
+    await executeNextQueuedCommand({ storage, commandParser, isTermOpen: !!sidePanelPort })
+  }
 })
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {

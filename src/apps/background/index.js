@@ -13,8 +13,8 @@ import {
 import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
 import { queueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
-import { executeNextQueuedCommand } from './queue.runner'
 import processHandlers from './process-handlers'
+import { executeNextQueuedCommand } from './queue.runner'
 
 let storageInstance
 let commandParserInstance
@@ -119,6 +119,7 @@ chrome.storage.onChanged.addListener(async changes => {
   const commandParser = getCommandParser(storage)
 
   const isValidUpdate = storageInstance.handleStorageChanges(changes)
+
   if (hasQueueChanges && isValidUpdate) {
     await executeNextQueuedCommand({
       storage,

@@ -1,14 +1,15 @@
-import { configInputIds } from '@src/constants/config.constants'
 import { commandNames } from '@src/constants/command.constants'
+import { configInputIds } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { createContext } from '@src/helpers/contexts.helpers'
 
-const canRunURLCommandsInOffscreen = commandList => {
+const commandsForOffscreen = [commandNames.URL, commandNames.HISTORY]
+const canRunCommandInOffscreen = commandList => {
   const commandNamesInList = commandList._nodes.map(command => command.name)
 
   return (
     commandNamesInList.length > 0 &&
-    commandNamesInList.every(name => name === commandNames.URL)
+    commandNamesInList.every(name => commandsForOffscreen.includes(name))
   )
 }
 
@@ -41,7 +42,9 @@ export const executeNextQueuedCommand = async ({
   commandList.share({ storage, isTermOpen, context, origin, event, commandList })
   queue.change(id, commandList.toJSON({ flat: true }))
 
-  if (runCommandInOffscreen && canRunURLCommandsInOffscreen(commandList)) {
+  if (runCommandInOffscreen && canRunCommandInOffscreen(commandList)) {
+    console.log('Executing offscreen command:', queueItem.line)
+
     try {
       const result = await runCommandInOffscreen({
         commandId: id,

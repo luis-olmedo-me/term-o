@@ -210,6 +210,22 @@ class ProcessManager {
     })
   }
 
+  getTabsHistory({ byTitle, byUrl, startTime, maxResults, endTime }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_TABS_HISTORY,
+      defaultResponse: [],
+      data: { byTitle, byUrl, startTime, maxResults, endTime }
+    })
+  }
+
+  deleteTabsHistory({ startTime, endTime }) {
+    return createWorkerProcessRequest({
+      type: processNames.DELETE_TABS_HISTORY,
+      defaultResponse: null,
+      data: { startTime, endTime }
+    })
+  }
+
   dispathTabEvent({ event, params }) {
     return createWorkerProcessRequest({
       type: processNames.DISPATCH_TAB_EVENT,

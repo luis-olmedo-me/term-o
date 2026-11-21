@@ -7,7 +7,6 @@ import {
   createCommandResponse,
   isCommandMessage
 } from '@src/constants/command-messages.constants'
-import { commandNames } from '@src/constants/command.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { setUpHandlers } from '@src/helpers/process.helpers'
 import processHandlers from './process-handlers'
@@ -19,11 +18,6 @@ chrome.runtime.onMessage.addListener(offscreenHandler)
 const executeCommand = async ({ message, line, tab, context, isTermOpen, origin, event }) => {
   const commandParser = new CommandParser(commandBases)
   const commandList = commandParser.read(line)
-  const isURLCommandList =
-    commandList._nodes.length > 0 &&
-    commandList._nodes.every(command => command.name === commandNames.URL)
-
-  if (!isURLCommandList) throw new Error('The offscreen runner only accepts URL commands.')
 
   const storage = {
     get(key) {

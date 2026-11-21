@@ -32,7 +32,9 @@ const createWorkerRequest = ({ tabId, type, data, defaultResponse }) => {
 }
 export const createWorkerProcessRequest = ({ tabId, type, data, defaultResponse }) => {
   return new Promise((resolve, reject) => {
-    const callback = data => resolve(data || defaultResponse)
+    const callback = data => {
+      resolve(typeof data === 'undefined' ? defaultResponse : data)
+    }
 
     const createWorker = data => {
       createWorkerRequest({ tabId, type, data, defaultResponse: {} }).then(callback).catch(reject)

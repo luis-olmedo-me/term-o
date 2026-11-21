@@ -13,6 +13,7 @@ export const processNames = {
   GET_ELEMENT_STYLES: 'get-element-styles',
   GET_EVENTS: 'get-events',
   GET_FONTS_AVAILABLE: 'get-fonts-available',
+  GET_STORAGE_VALUE: 'get-storage-value',
   GET_TAB: 'get-tab',
   GET_TABS_HISTORY: 'get-tabs-history',
   GET_STORAGE: 'get-storage',
@@ -25,6 +26,7 @@ export const processNames = {
   REQUEST_ELEMENT: 'request-element',
   REQUEST_INPUT: 'request-input',
   SET_STORAGE: 'set-storage',
+  SET_STORAGE_VALUE: 'set-storage-value',
   TRIGGER_EVENT: 'trigger-event',
   UPLOAD_FILE: 'upload-file'
 }

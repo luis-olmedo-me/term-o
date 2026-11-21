@@ -101,7 +101,7 @@ export class Storage extends EventListener {
       const validValue = typeof newValue === 'function' ? newValue(instance.$value) : newValue
 
       instance.$update({ value: validValue, updatedAt: new Date().toISOString() })
-      setStorageValue(instance.$namespace, storageKey, instance.$latest(), instance.$json)
+      return setStorageValue(instance.$namespace, storageKey, instance.$latest(), instance.$json)
     }
   }
 

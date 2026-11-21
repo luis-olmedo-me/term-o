@@ -7,7 +7,8 @@ const commandsForOffscreen = [
   commandNames.URL,
   commandNames.HISTORY,
   commandNames.INPUT,
-  commandNames.REQUEST
+  commandNames.REQUEST,
+  commandNames.THEME
 ]
 const canRunCommandInOffscreen = commandList => {
   const commandNamesInList = commandList._nodes.map(command => command.name)

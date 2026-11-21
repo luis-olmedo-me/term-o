@@ -1,35 +1,14 @@
 import { configInputIds } from '@src/constants/config.constants'
-import { commandNames, origins } from '@src/constants/command.constants'
+import { commandNames } from '@src/constants/command.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { createContext } from '@src/helpers/contexts.helpers'
 
-const canRunURLHostReadInOffscreen = ({ commandList, queueItem, tab }) => {
-  if (
-    !tab?.id ||
-    queueItem.origin !== origins.MANUAL ||
-    queueItem.event ||
-    commandList._nodes.length !== 1
-  ) {
-    return false
-  }
-
-  const [command] = commandList._nodes
-  const props = command.options.getValues()
-  const hasOnlyReadOptions = Object.entries(props).every(
-    ([name, value]) =>
-      ['get', 'host'].includes(name) ||
-      value === false ||
-      value === null ||
-      value === '' ||
-      (Array.isArray(value) && value.length === 0)
-  )
+const canRunURLCommandsInOffscreen = commandList => {
+  const commandNamesInList = commandList._nodes.map(command => command.name)
 
   return (
-    command.name === commandNames.URL &&
-    !command.failed &&
-    props.get === true &&
-    props.host === true &&
-    hasOnlyReadOptions
+    commandNamesInList.length > 0 &&
+    commandNamesInList.every(name => name === commandNames.URL)
   )
 }
 
@@ -62,32 +41,31 @@ export const executeNextQueuedCommand = async ({
   commandList.share({ storage, isTermOpen, context, origin, event, commandList })
   queue.change(id, commandList.toJSON({ flat: true }))
 
-  if (
-    runCommandInOffscreen &&
-    canRunURLHostReadInOffscreen({ commandList, queueItem, tab })
-  ) {
-    let result
-
+  if (runCommandInOffscreen && canRunURLCommandsInOffscreen(commandList)) {
     try {
-      result = await runCommandInOffscreen({
+      const result = await runCommandInOffscreen({
         commandId: id,
-        line: 'url --get --host',
+        line: commandParser._solveAliases(queueItem.line),
         origin,
-        tab,
+        tab: tab || {},
         context,
-        isTermOpen
+        isTermOpen,
+        event
       })
-    } catch {
-      // This route only handles a read-only command, so retrying it locally is safe.
+
+      queue.change(id, result)
+    } catch (error) {
+      const command = commandList._nodes.find(node => !node.finished)
+      const message =
+        error instanceof Error ? error.message : String(error || 'Unknown offscreen error.')
+
+      if (command) command.throw(message)
+      queue.change(id, commandList.toJSON({ flat: true }))
     }
 
-    if (result) {
-      queue.change(id, { ...result, id: commandList.toJSON({ flat: true }).id })
-
-      if (queueItem.tabId) storage.set(storageKeys.TAB, originalTab)
-      queue.complete(id)
-      return
-    }
+    if (queueItem.tabId) storage.set(storageKeys.TAB, originalTab)
+    queue.complete(id)
+    return
   }
 
   commandList.addEventListener('update', () => queue.change(id, commandList.toJSON({ flat: true })))

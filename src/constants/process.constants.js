@@ -12,6 +12,7 @@ export const processNames = {
   GET_ELEMENT_STYLES: 'get-element-styles',
   GET_EVENTS: 'get-events',
   GET_FONTS_AVAILABLE: 'get-fonts-available',
+  GET_TAB: 'get-tab',
   GET_STORAGE: 'get-storage',
   INJECT_HTML: 'inject-html',
   IMPORT_INJECTABLE_SCRIPTS: 'import-injectable-scripts',

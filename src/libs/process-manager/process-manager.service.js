@@ -202,6 +202,14 @@ class ProcessManager {
     })
   }
 
+  getTab(tabId) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_TAB,
+      defaultResponse: null,
+      data: { tabId }
+    })
+  }
+
   dispathTabEvent({ event, params }) {
     return createWorkerProcessRequest({
       type: processNames.DISPATCH_TAB_EVENT,

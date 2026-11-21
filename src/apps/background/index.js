@@ -7,9 +7,11 @@ import { bannerTypes } from '@src/constants/banners.constants'
 import {
   commandMessageTypes,
   createCommandMessage,
+  createCommandResponse,
   isCommandMessage
 } from '@src/constants/command-messages.constants'
 import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
+import { queueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { executeNextQueuedCommand } from './queue.runner'
 import processHandlers from './process-handlers'
@@ -127,7 +129,44 @@ chrome.storage.onChanged.addListener(async changes => {
   }
 })
 
+const handleCommandProgress = async (message, sender, sendResponse) => {
+  if (
+    sender.url !== chrome.runtime.getURL('offscreen.html') ||
+    !message.commandId ||
+    !message.payload.command ||
+    typeof message.payload.command.id !== 'string' ||
+    typeof message.payload.command.status !== 'string'
+  ) {
+    sendResponse(createCommandResponse(message, { error: 'Invalid command progress update.' }))
+    return
+  }
+
+  const storage = await getStorage()
+  const queue = storage.get(storageKeys.QUEUE)
+  const queueItem = queue.managed.find(item => item.id === message.commandId)
+
+  if (queueItem?.status === queueStatuses.IN_PROGRESS) {
+    queue.change(message.commandId, message.payload.command)
+  }
+
+  sendResponse(createCommandResponse(message, { data: { updated: !!queueItem } }))
+}
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (isCommandMessage(request)) {
+    if (request.type !== commandMessageTypes.COMMAND_PROGRESS) return
+
+    handleCommandProgress(request, sender, sendResponse).catch(error => {
+      sendResponse(
+        createCommandResponse(request, {
+          error: error instanceof Error ? error.message : String(error)
+        })
+      )
+    })
+
+    return true
+  }
+
   const { data } = request.data || {}
   const handler = processHandlers[request.type]
 

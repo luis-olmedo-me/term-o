@@ -1,6 +1,5 @@
 import processManager from '@src/libs/process-manager'
 
-import { getTab } from '@src/browser-api/tabs.api'
 import { storageKeys } from '@src/constants/storage.constants'
 import { createHelpView } from '@src/helpers/command.helpers'
 import { formatText, formatUrlParams } from '@src/helpers/format.helpers'
@@ -15,7 +14,7 @@ export const urlHandler = async command => {
 
   if (P`tab-id`) {
     command.log(['"Connecting to the tab."'])
-    const validTab = await getTab({ tabId: cleanTabId(P`tab-id`) })
+    const validTab = await processManager.getTab(cleanTabId(P`tab-id`))
 
     tabId = validTab.id
   }

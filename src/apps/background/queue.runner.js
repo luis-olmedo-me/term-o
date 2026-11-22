@@ -4,12 +4,13 @@ import { storageKeys } from '@src/constants/storage.constants'
 import { createContext } from '@src/helpers/contexts.helpers'
 
 const commandsForOffscreen = [
-  commandNames.URL,
+  commandNames.ADDONS,
+  commandNames.ALIAS,
   commandNames.HISTORY,
   commandNames.INPUT,
   commandNames.REQUEST,
   commandNames.THEME,
-  commandNames.ADDONS
+  commandNames.URL
 ]
 const canRunCommandInOffscreen = commandList => {
   const commandNamesInList = commandList._nodes.map(command => command.name)

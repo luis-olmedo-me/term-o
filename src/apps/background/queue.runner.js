@@ -6,6 +6,7 @@ import { createContext } from '@src/helpers/contexts.helpers'
 const commandsForOffscreen = [
   commandNames.ADDONS,
   commandNames.ALIAS,
+  commandNames.CLEAR,
   commandNames.HISTORY,
   commandNames.INPUT,
   commandNames.REQUEST,

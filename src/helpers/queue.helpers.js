@@ -1,4 +1,8 @@
+import { getStorageValue1, setStorageValue1 } from '@src/browser-api/storage.api'
 import { origins } from '@src/constants/command.constants'
+import { configInputIds } from '@src/constants/config.constants'
+import { storageKeys } from '@src/constants/storage.constants'
+import { getConfigValueByInputId } from './config.helpers'
 
 export const updateQueueValueIn = (queue, queueId, command) => {
   return queue.map(value => (value.id === queueId ? { ...value, command } : value))
@@ -51,4 +55,22 @@ export const limitQueueByConfig = (queue, maxCount) => {
   }
 
   return [newQueue, discardedCount]
+}
+
+export const updateQueueItem = async (queue, queueId, newQueueItem) => {
+  const config = await getStorageValue1(storageKeys.CONFIG)
+  const maxLinesPerCommand = getConfigValueByInputId(config, configInputIds.MAX_LINES_PER_COMMAND)
+
+  const newQueue = queue.map(value =>
+    value.id === queueId ? { ...value, ...newQueueItem } : value
+  )
+
+  return limitQueueByConfig(newQueue, maxLinesPerCommand)
+}
+
+export const updateInQueue = async (id, value) => {
+  const queue = await getStorageValue1(storageKeys.QUEUE)
+  const updatedQueue = updateQueueItem(queue, id, value)
+
+  setStorageValue1(storageKeys.QUEUE, updatedQueue)
 }

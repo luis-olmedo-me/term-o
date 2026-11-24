@@ -1,7 +1,10 @@
+import { setStorageValue1 } from '@src/browser-api/storage.api'
 import { commandNames } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
+import { queueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { createContext } from '@src/helpers/contexts.helpers'
+import { updateInQueue } from '@src/helpers/queue.helpers'
 
 const commandsForOffscreen = [
   commandNames.ADDONS,
@@ -42,7 +45,7 @@ export const executeNextQueuedCommand = async ({
   const origin = queueItem.origin
   const event = queueItem.event
 
-  if (queueItem.tab) storage.set(storageKeys.TAB, queueItem.tab)
+  if (queueItem.tab) setStorageValue1(storageKeys.TAB, queueItem.tab)
 
   const contextInputValue = config.getValueById(configInputIds.CONTEXT)
   const context = createContext(contextInputValue, tab)
@@ -50,7 +53,7 @@ export const executeNextQueuedCommand = async ({
 
   if (event) commandList.preloadParams(event.params)
   commandList.share({ storage, isTermOpen, context, origin, event, commandList })
-  queue.change(id, commandList.toJSON({ flat: true }))
+  await updateInQueue(id, { command: commandList.toJSON({ flat: true }) })
 
   if (runCommandInOffscreen && canRunCommandInOffscreen(commandList)) {
     console.log('Executing offscreen command:', queueItem.line)
@@ -66,25 +69,33 @@ export const executeNextQueuedCommand = async ({
         event
       })
 
-      queue.change(id, result)
+      await updateInQueue(id, {
+        command: result,
+        status: queueStatuses.DONE
+      })
     } catch (error) {
       const command = commandList._nodes.find(node => !node.finished)
       const message =
         error instanceof Error ? error.message : String(error || 'Unknown offscreen error.')
 
       if (command) command.throw(message)
-      queue.change(id, commandList.toJSON({ flat: true }))
+      await updateInQueue(id, {
+        command: commandList.toJSON({ flat: true }),
+        status: queueStatuses.DONE
+      })
     }
 
-    if (queueItem.tabId) storage.set(storageKeys.TAB, originalTab)
-    queue.complete(id)
+    if (queueItem.tabId) setStorageValue1(storageKeys.TAB, originalTab)
     return
   }
 
-  commandList.addEventListener('update', () => queue.change(id, commandList.toJSON({ flat: true })))
+  commandList.addEventListener('update', () => {
+    updateInQueue(id, { command: commandList.toJSON({ flat: true }) })
+  })
 
   await commandList.execute()
 
-  if (queueItem.tabId) storage.set(storageKeys.TAB, originalTab)
-  queue.complete(queueItem.id)
+  if (queueItem.tabId) setStorageValue1(storageKeys.TAB, originalTab)
+
+  await updateInQueue(queueItem.id, { status: queueStatuses.DONE })
 }

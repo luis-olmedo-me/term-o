@@ -19,6 +19,7 @@ const commandsForOffscreen = [
   commandNames.REQUEST,
   commandNames.STORAGE,
   commandNames.STYLE,
+  commandNames.TABS,
   commandNames.THEME,
   commandNames.URL
 ]

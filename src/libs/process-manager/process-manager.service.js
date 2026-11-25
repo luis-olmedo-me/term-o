@@ -218,11 +218,97 @@ class ProcessManager {
     })
   }
 
+  getTabsSearch({
+    muted,
+    unmuted,
+    active,
+    lastFocusedWindow,
+    byIncognito,
+    byTitle,
+    byUrl,
+    byWindowId,
+    byGroupId,
+    byTabId
+  }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_TABS_SEARCH,
+      defaultResponse: [],
+      data: {
+        muted,
+        unmuted,
+        active,
+        lastFocusedWindow,
+        byIncognito,
+        byTitle,
+        byUrl,
+        byWindowId,
+        byGroupId,
+        byTabId
+      }
+    })
+  }
+
   getTab({ tabId }) {
     return createWorkerProcessRequest({
       type: processNames.GET_TAB,
       defaultResponse: null,
       data: { tabId }
+    })
+  }
+
+  getCurrentTab() {
+    return createWorkerProcessRequest({
+      type: processNames.GET_CURRENT_TAB,
+      defaultResponse: null,
+      data: null
+    })
+  }
+
+  createTab({ url, active, wait }) {
+    return createWorkerProcessRequest({
+      type: processNames.CREATE_TAB,
+      defaultResponse: null,
+      data: { url, active, wait }
+    })
+  }
+
+  reloadTab({ tabId, wait }) {
+    return createWorkerProcessRequest({
+      type: processNames.RELOAD_TAB,
+      defaultResponse: null,
+      data: { tabId, wait }
+    })
+  }
+
+  updateTab({ tabId, selected }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_TAB,
+      defaultResponse: null,
+      data: { tabId, selected }
+    })
+  }
+
+  closeTab({ tabId }) {
+    return createWorkerProcessRequest({
+      type: processNames.CLOSE_TAB,
+      defaultResponse: null,
+      data: { tabId }
+    })
+  }
+
+  getWindow({ windowId }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_WINDOW,
+      defaultResponse: null,
+      data: { windowId }
+    })
+  }
+
+  updateWindow({ windowId, focused }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_WINDOW,
+      defaultResponse: null,
+      data: { windowId, focused }
     })
   }
 

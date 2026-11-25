@@ -1,13 +1,7 @@
 import { overwriteMessage } from '@src/helpers/messages.helpers'
 
-export default (resolve, reject, data, { sender }) => {
+export default (resolve, reject, data) => {
   const { tabId, type, data: messageData } = data
-  const extensionOrigin = chrome.runtime.getURL('')
-
-  if (!sender.url?.startsWith(extensionOrigin)) {
-    reject('Only extension pages can dispatch messages to tabs.')
-    return
-  }
 
   if (!Number.isInteger(tabId) || typeof type !== 'string') {
     reject('A valid tabId and message type are required.')

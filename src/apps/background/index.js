@@ -13,6 +13,7 @@ import {
 import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
 import { queueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
+import { setUpHandlers } from '@src/helpers/process.helpers'
 import processHandlers from './process-handlers'
 import { executeNextQueuedCommand } from './queue.runner'
 
@@ -41,6 +42,17 @@ const getCommandParser = storage => {
 
   return commandParserInstance
 }
+
+const backgroundHandler = setUpHandlers(processHandlers, async (_request, sender) => {
+  const storage = await getStorage()
+
+  return {
+    sender,
+    storage,
+    commandParser: getCommandParser(storage),
+    isTermOpen: !!sidePanelPort
+  }
+})
 
 const ensureOffscreenIsActive = async () => {
   const exists = await chrome.offscreen.hasDocument()
@@ -168,26 +180,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true
   }
 
-  const { data } = request.data || {}
-  const handler = processHandlers[request.type]
-
-  if (!handler) return
-  const prepareHandler = async () => {
-    const storage = await getStorage()
-    const commandParser = getCommandParser(storage)
-    const isTermOpen = !!sidePanelPort
-
-    handler(
-      data => sendResponse({ status: 'ok', data }),
-      error => sendResponse({ status: 'error', error }),
-      data,
-      { sender, storage, commandParser, isTermOpen }
-    )
-  }
-
-  prepareHandler()
-
-  return true
+  return backgroundHandler(request, sender, sendResponse)
 })
 
 chrome.runtime.onConnect.addListener(port => {

@@ -1,15 +1,9 @@
 import { storageKeys, storageValues } from '@src/constants/storage.constants'
 
-export default async (resolve, reject, data, { sender, storage }) => {
+export default async (resolve, reject, data, { storage }) => {
   const key = data?.key
   const hasValue = Object.prototype.hasOwnProperty.call(data || {}, 'value')
   const isRegisteredKey = storageValues.some(storageValue => storageValue.key === key)
-  const isExtensionContext = sender.url?.startsWith(chrome.runtime.getURL(''))
-
-  if (!isExtensionContext) {
-    reject('Only extension pages can write storage values.')
-    return
-  }
 
   if (key === storageKeys.QUEUE) {
     reject('The command queue must be modified through queue-specific processes.')

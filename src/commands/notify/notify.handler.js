@@ -6,6 +6,7 @@ import { createHelpView } from '@src/helpers/command.helpers'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { formatNotification } from '@src/helpers/format.helpers'
 import { cleanTabId } from '@src/helpers/tabs.helpers'
+import { getThemeFromConfig } from '@src/helpers/themes.helpers'
 
 export const notifyHandler = async command => {
   const P = name => command.props[name]
@@ -30,15 +31,12 @@ export const notifyHandler = async command => {
     const config = await processManager.getStorageValue({ key: storageKeys.CONFIG })
     const themes = await processManager.getStorageValue({ key: storageKeys.THEMES })
 
-    const currentThemeName = getConfigValueByInputId(config, configInputIds.THEME_NAME)
-    const currentTheme = themes.find(theme => theme.name === currentThemeName)
-
     const notification = await processManager.createNotification(tabId, {
       icon,
       title,
       message,
       color,
-      theme: currentTheme
+      theme: getThemeFromConfig(config, themes)
     })
 
     const log = formatNotification(notification)

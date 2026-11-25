@@ -6,6 +6,7 @@ import { createHelpView } from '@src/helpers/command.helpers'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { formatDomEvent, formatElement, formatGap, formatText } from '@src/helpers/format.helpers'
 import { cleanTabId } from '@src/helpers/tabs.helpers'
+import { getThemeFromConfig } from '@src/helpers/themes.helpers'
 
 export const domHandler = async command => {
   const P = name => command.props[name]
@@ -120,8 +121,7 @@ export const domHandler = async command => {
     const config = await processManager.getStorageValue({ key: storageKeys.CONFIG })
     const themes = await processManager.getStorageValue({ key: storageKeys.THEMES })
 
-    const currentThemeName = getConfigValueByInputId(config, configInputIds.THEME_NAME)
-    const currentTheme = themes.find(theme => theme.name === currentThemeName)
+    const currentTheme = getThemeFromConfig(config, themes)
     let logs = []
 
     for (let index = 0; index < P`times`; index++) {
@@ -161,15 +161,17 @@ export const domHandler = async command => {
     const config = await processManager.getStorageValue({ key: storageKeys.CONFIG })
     const themes = await processManager.getStorageValue({ key: storageKeys.THEMES })
 
-    const currentThemeName = getConfigValueByInputId(config, configInputIds.THEME_NAME)
-    const currentTheme = themes.find(theme => theme.name === currentThemeName)
-
     const event = P`event-name`
     const xpath = P`xpath`
     const log = formatDomEvent({ event, xpath })
 
     command.log(['"Triggering DOM event."'])
-    await processManager.triggerEvent(tabId, { xpath, event, theme: currentTheme })
+    await processManager.triggerEvent(tabId, {
+      xpath,
+      event,
+      theme: getThemeFromConfig(config, themes)
+    })
+
     command.clearLogs()
     command.log(log)
   }

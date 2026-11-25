@@ -1,7 +1,10 @@
 import BackgroundLogo from '@src/svg/background-logo.svg?raw'
 
-import { themeModes } from '@src/constants/themes.constants'
+import { configInputIds } from '@src/constants/config.constants'
+import { themeModes, themeVariants } from '@src/constants/themes.constants'
+import { getConfigValueByInputId } from './config.helpers'
 import { fillTemplate, quotify, toTitleCase } from './string.helpers'
+import { isDarkTheme } from './utils.helpers'
 
 export const getColor = color => {
   return `{tfg:${color}}`
@@ -75,4 +78,26 @@ export const createImageVariablesFromTheme = theme => {
   )
 
   return `:root { ${urls.map((url, level) => `--url-${level}00: ${url};`).join('')} }`
+}
+
+export const getThemeFromConfig = (config, themes) => {
+  const currentThemeName = getConfigValueByInputId(config, configInputIds.THEME_NAME)
+  const currentTheme = themes.find(theme => theme.name === currentThemeName)
+
+  const themeName = getConfigValueByInputId(config, configInputIds.THEME_NAME)
+  const fontFamily = getConfigValueByInputId(config, configInputIds.FONT_FAMILY)
+  const fontVariant = getConfigValueByInputId(config, configInputIds.THEME_VARIANT)
+  const colorAccent = getConfigValueByInputId(config, configInputIds.COLOR_ACCENT)
+
+  const selectedTheme = themes.find(theme => theme.name === themeName)
+  const accentColors = getAccentColors(selectedTheme, colorAccent)
+  const isFlatVariant = fontVariant === themeVariants.FLAT
+
+  return {
+    ...currentTheme,
+    colors: { ...selectedTheme, ...accentColors },
+    font: fontFamily,
+    mode: isDarkTheme(selectedTheme.background) ? themeModes.DARK : themeModes.LIGHT,
+    variant: isFlatVariant ? themeVariants.FLAT : themeVariants.OUTLINED
+  }
 }

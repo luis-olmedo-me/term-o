@@ -79,6 +79,7 @@ export const executeNextQueuedCommand = async ({
         error instanceof Error ? error.message : String(error || 'Unknown offscreen error.')
 
       if (command) command.throw(message)
+
       await updateInQueue(id, {
         command: commandList.toJSON({ flat: true }),
         status: queueStatuses.DONE

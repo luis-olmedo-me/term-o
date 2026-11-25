@@ -29,26 +29,26 @@ export const deleteStorageValue = (namespace, key) => {
 
 // FIXME: This function should be used instead of getStorageValue, but it is not being used anywhere in the codebase. It is a duplicate of getStorageValue, but it uses the storageValues constant to get the default value and isJSON flag for the key.
 export const getStorageValue1 = async key => {
-  const { namespace, defaultValue, isJSON } = storageValues.find(value => value.key === key)
+  const { namespace, defaultValue, json } = storageValues.find(value => value.key === key)
 
   const storage = await chrome.storage[namespace].get(key)
   const value = storage[key]
   const hasValue = typeof value === 'string'
 
-  if (hasValue) {
+  if (hasValue && json) {
     const valueDecompressed = decompressFromUTF16(value)
-    const valueSet = isJSON ? JSON.parse(valueDecompressed) : valueDecompressed
+    const valueParsed = JSON.parse(valueDecompressed)
 
-    return valueSet
+    return valueParsed.value
   }
 
-  return defaultValue
+  return hasValue ? decompressFromUTF16(value) : defaultValue
 }
 
 export const setStorageValue1 = (key, value) => {
-  const { namespace, isJSON } = storageValues.find(value => value.key === key)
+  const { namespace, json } = storageValues.find(value => value.key === key)
 
-  const valueJson = isJSON ? JSON.stringify(value) : value
+  const valueJson = json ? JSON.stringify({ value, updatedAt: Date.now() }) : value
   const valueSet = valueJson !== null ? compressToUTF16(valueJson) : valueJson
 
   return chrome.storage[namespace].set({ [key]: valueSet })

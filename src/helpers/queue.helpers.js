@@ -57,7 +57,7 @@ export const limitQueueByConfig = (queue, maxCount) => {
   return [newQueue, discardedCount]
 }
 
-export const updateQueueItem = async (queue, queueId, newQueueItem) => {
+const updateQueueItem = async (queue, queueId, newQueueItem) => {
   const config = await getStorageValue1(storageKeys.CONFIG)
   const maxLinesPerCommand = getConfigValueByInputId(config, configInputIds.MAX_LINES_PER_COMMAND)
 
@@ -70,7 +70,7 @@ export const updateQueueItem = async (queue, queueId, newQueueItem) => {
 
 export const updateInQueue = async (id, value) => {
   const queue = await getStorageValue1(storageKeys.QUEUE)
-  const updatedQueue = updateQueueItem(queue, id, value)
+  const [updatedQueue] = await updateQueueItem(queue, id, value)
 
   setStorageValue1(storageKeys.QUEUE, updatedQueue)
 }

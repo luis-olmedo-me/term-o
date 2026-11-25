@@ -7,7 +7,6 @@ import {
   createCommandResponse,
   isCommandMessage
 } from '@src/constants/command-messages.constants'
-import { storageKeys } from '@src/constants/storage.constants'
 import { setUpHandlers } from '@src/helpers/process.helpers'
 import processHandlers from './process-handlers'
 
@@ -15,20 +14,11 @@ const offscreenHandler = setUpHandlers(processHandlers)
 
 chrome.runtime.onMessage.addListener(offscreenHandler)
 
-const executeCommand = async ({ message, line, tab, context, isTermOpen, origin, event }) => {
+const executeCommand = async ({ message, line, context, isTermOpen, origin, event }) => {
   const commandParser = new CommandParser(commandBases)
   const commandList = commandParser.read(line)
 
-  const storage = {
-    get(key) {
-      if (key === storageKeys.TAB) return tab
-
-      throw new Error(`Storage key "${key}" is not available in this offscreen runner.`)
-    }
-  }
-
   commandList.share({
-    storage,
     isTermOpen,
     context,
     origin,

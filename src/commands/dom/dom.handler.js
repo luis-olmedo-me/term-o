@@ -1,12 +1,13 @@
 import processManager from '@src/libs/process-manager'
 
+import { configInputIds } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { createHelpView } from '@src/helpers/command.helpers'
+import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { formatDomEvent, formatElement, formatGap, formatText } from '@src/helpers/format.helpers'
 import { cleanTabId } from '@src/helpers/tabs.helpers'
 
 export const domHandler = async command => {
-  const storage = command.get('storage')
   const P = name => command.props[name]
 
   const tab = await processManager.getStorageValue({ key: storageKeys.TAB })
@@ -116,12 +117,16 @@ export const domHandler = async command => {
   }
 
   if (P`pick`) {
-    const config = storage.get(storageKeys.CONFIG)
+    const config = await processManager.getStorageValue({ key: storageKeys.CONFIG })
+    const themes = await processManager.getStorageValue({ key: storageKeys.THEMES })
+
+    const currentThemeName = getConfigValueByInputId(config, configInputIds.THEME_NAME)
+    const currentTheme = themes.find(theme => theme.name === currentThemeName)
     let logs = []
 
     for (let index = 0; index < P`times`; index++) {
       command.log(['"Please click over the page to pick up an element."'])
-      const element = await processManager.requestElement(tabId, { theme: config.theme })
+      const element = await processManager.requestElement(tabId, { theme: currentTheme })
       const log = formatElement({
         ...element,
         tabId: P`tab-id`,
@@ -153,15 +158,18 @@ export const domHandler = async command => {
   }
 
   if (P`dispatch`) {
-    const config = storage.get(storageKeys.CONFIG)
+    const config = await processManager.getStorageValue({ key: storageKeys.CONFIG })
+    const themes = await processManager.getStorageValue({ key: storageKeys.THEMES })
+
+    const currentThemeName = getConfigValueByInputId(config, configInputIds.THEME_NAME)
+    const currentTheme = themes.find(theme => theme.name === currentThemeName)
 
     const event = P`event-name`
     const xpath = P`xpath`
-
-    command.log(['"Triggering DOM event."'])
-    await processManager.triggerEvent(tabId, { xpath, event, theme: config.theme })
     const log = formatDomEvent({ event, xpath })
 
+    command.log(['"Triggering DOM event."'])
+    await processManager.triggerEvent(tabId, { xpath, event, theme: currentTheme })
     command.clearLogs()
     command.log(log)
   }
@@ -169,7 +177,6 @@ export const domHandler = async command => {
   if (P`selection`) {
     command.log(['"Reading tab."'])
     const selection = await processManager.readSelection(tabId)
-
     const log = formatText({ text: selection })
 
     command.clearLogs()

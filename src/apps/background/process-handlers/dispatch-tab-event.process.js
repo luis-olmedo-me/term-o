@@ -1,9 +1,10 @@
+import { getStorageValue1 } from '@src/browser-api/storage.api'
 import { origins } from '@src/constants/command.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { quotify } from '@src/helpers/string.helpers'
 
-export default async (resolve, _reject, data, { storage, sender }) => {
-  const queue = storage.get(storageKeys.QUEUE)
+export default async (resolve, _reject, data, { sender }) => {
+  const queue = await getStorageValue1(storageKeys.QUEUE)
   const tab = sender.tab
   const tabId = sender.tab.id
 

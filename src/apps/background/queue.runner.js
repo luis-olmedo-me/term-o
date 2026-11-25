@@ -15,6 +15,7 @@ const commandsForOffscreen = [
   commandNames.HISTORY,
   commandNames.INPUT,
   commandNames.INSPECT,
+  commandNames.NOTIFY,
   commandNames.REQUEST,
   commandNames.THEME,
   commandNames.URL

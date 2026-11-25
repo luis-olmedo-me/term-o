@@ -17,6 +17,7 @@ const commandsForOffscreen = [
   commandNames.INSPECT,
   commandNames.NOTIFY,
   commandNames.REQUEST,
+  commandNames.STORAGE,
   commandNames.THEME,
   commandNames.URL
 ]

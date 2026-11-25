@@ -11,6 +11,7 @@ const commandsForOffscreen = [
   commandNames.ALIAS,
   commandNames.CLEAR,
   commandNames.DOM,
+  commandNames.EVENTS,
   commandNames.HISTORY,
   commandNames.INPUT,
   commandNames.REQUEST,

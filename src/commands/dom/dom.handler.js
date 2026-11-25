@@ -1,9 +1,7 @@
 import processManager from '@src/libs/process-manager'
 
-import { configInputIds } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { createHelpView } from '@src/helpers/command.helpers'
-import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { formatDomEvent, formatElement, formatGap, formatText } from '@src/helpers/format.helpers'
 import { cleanTabId } from '@src/helpers/tabs.helpers'
 import { getThemeFromConfig } from '@src/helpers/themes.helpers'

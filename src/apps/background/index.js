@@ -4,15 +4,16 @@ import Storage from '@src/libs/storage/manual'
 
 import { getCurrentTab, getTab } from '@src/browser-api/tabs.api'
 import { bannerTypes } from '@src/constants/banners.constants'
-import {
-  commandMessageTypes,
-  createCommandMessage,
-  createCommandResponse,
-  isCommandMessage
-} from '@src/constants/command-messages.constants'
+import { commandMessageTypes } from '@src/constants/command-messages.constants'
 import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
 import { queueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
+import {
+  createMessage,
+  createMessageResponse,
+  isMessage,
+  sendMessageRequest
+} from '@src/helpers/message-transport.helpers'
 import { setUpHandlers } from '@src/helpers/process.helpers'
 import processHandlers from './process-handlers'
 import { executeNextQueuedCommand } from './queue.runner'
@@ -69,31 +70,21 @@ const ensureOffscreenIsActive = async () => {
 const runCommandInOffscreen = async payload => {
   await ensureOffscreenIsActive()
 
-  const message = createCommandMessage({
+  const message = createMessage({
     type: commandMessageTypes.RUN_COMMAND,
-    commandId: payload.commandId,
     payload
   })
-  const response = await chrome.runtime.sendMessage(message)
 
-  if (
-    !isCommandMessage(response) ||
-    response.type !== commandMessageTypes.RESPONSE ||
-    response.requestId !== message.requestId ||
-    response.commandId !== message.commandId
-  ) {
-    throw new Error('The offscreen document returned an invalid command response.')
-  }
+  const result = await sendMessageRequest(
+    (request, callback) => chrome.runtime.sendMessage(request, callback),
+    message
+  )
 
-  if (!response.payload.ok) {
-    throw new Error(String(response.payload.error || 'The offscreen command failed.'))
-  }
-
-  if (!response.payload.data || typeof response.payload.data !== 'object') {
+  if (!result || typeof result !== 'object') {
     throw new Error('The offscreen document returned no command result.')
   }
 
-  return response.payload.data
+  return result
 }
 
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
@@ -143,35 +134,35 @@ chrome.storage.onChanged.addListener(async changes => {
 })
 
 const handleCommandProgress = async (message, sender, sendResponse) => {
+  const { commandId, command } = message.payload
+
   if (
     sender.url !== chrome.runtime.getURL('offscreen.html') ||
-    !message.commandId ||
-    !message.payload.command ||
-    typeof message.payload.command.id !== 'string' ||
-    typeof message.payload.command.status !== 'string'
+    !commandId ||
+    !command ||
+    typeof command.id !== 'string' ||
+    typeof command.status !== 'string'
   ) {
-    sendResponse(createCommandResponse(message, { error: 'Invalid command progress update.' }))
+    sendResponse(createMessageResponse(message, { error: 'Invalid command progress update.' }))
     return
   }
 
   const storage = await getStorage()
   const queue = storage.get(storageKeys.QUEUE)
-  const queueItem = queue.managed.find(item => item.id === message.commandId)
+  const queueItem = queue.managed.find(item => item.id === commandId)
 
   if (queueItem?.status === queueStatuses.IN_PROGRESS) {
-    queue.change(message.commandId, message.payload.command)
+    queue.change(commandId, command)
   }
 
-  sendResponse(createCommandResponse(message, { data: { updated: !!queueItem } }))
+  sendResponse(createMessageResponse(message, { data: { updated: !!queueItem } }))
 }
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (isCommandMessage(request)) {
-    if (request.type !== commandMessageTypes.COMMAND_PROGRESS) return
-
+  if (isMessage(request) && request.type === commandMessageTypes.COMMAND_PROGRESS) {
     handleCommandProgress(request, sender, sendResponse).catch(error => {
       sendResponse(
-        createCommandResponse(request, {
+        createMessageResponse(request, {
           error: error instanceof Error ? error.message : String(error)
         })
       )

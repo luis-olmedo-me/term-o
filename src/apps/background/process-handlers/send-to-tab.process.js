@@ -1,31 +1,22 @@
+import { isMessage, sendMessageRequest } from '@src/helpers/message-transport.helpers'
 import { overwriteMessage } from '@src/helpers/messages.helpers'
 
-export default (resolve, reject, data) => {
-  const { tabId, type, data: messageData } = data
+export default async (resolve, reject, data) => {
+  const { tabId, message } = data
 
-  if (!Number.isInteger(tabId) || typeof type !== 'string') {
+  if (!Number.isInteger(tabId) || !isMessage(message)) {
     reject('A valid tabId and message type are required.')
     return
   }
 
-  chrome.tabs.sendMessage(tabId, { type, data: messageData }, response => {
-    const lastError = chrome.runtime.lastError
+  try {
+    const response = await sendMessageRequest(
+      (request, callback) => chrome.tabs.sendMessage(tabId, request, callback),
+      message
+    )
 
-    if (lastError) {
-      reject(overwriteMessage(lastError.message))
-      return
-    }
-
-    if (response?.status === 'error') {
-      reject(response.error)
-      return
-    }
-
-    if (response?.status !== 'ok') {
-      reject('The tab did not return a valid response.')
-      return
-    }
-
-    resolve(response.data)
-  })
+    resolve(response)
+  } catch (error) {
+    reject(overwriteMessage(error instanceof Error ? error.message : String(error)))
+  }
 }

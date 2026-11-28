@@ -1,12 +1,13 @@
 import commandBases from '@src/commands'
 import CommandParser from '@src/libs/command-parser/manual'
 
+import { commandMessageTypes } from '@src/constants/command-messages.constants'
 import {
-  commandMessageTypes,
-  createCommandMessage,
-  createCommandResponse,
-  isCommandMessage
-} from '@src/constants/command-messages.constants'
+  createMessage,
+  createMessageResponse,
+  isMessage,
+  sendMessageRequest
+} from '@src/helpers/message-transport.helpers'
 import { setUpHandlers } from '@src/helpers/process.helpers'
 import processHandlers from './process-handlers'
 
@@ -14,7 +15,7 @@ const offscreenHandler = setUpHandlers(processHandlers)
 
 chrome.runtime.onMessage.addListener(offscreenHandler)
 
-const executeCommand = async ({ message, line, context, isTermOpen, origin, event }) => {
+const executeCommand = async ({ commandId, line, context, isTermOpen, origin, event }) => {
   const commandParser = new CommandParser(commandBases)
   const commandList = commandParser.read(line)
 
@@ -30,15 +31,20 @@ const executeCommand = async ({ message, line, context, isTermOpen, origin, even
 
   const sendProgress = async updatedCommandList => {
     try {
-      await chrome.runtime.sendMessage(
-        createCommandMessage({
-          type: commandMessageTypes.COMMAND_PROGRESS,
-          commandId: message.commandId,
-          payload: { command: updatedCommandList.toJSON({ flat: true }) }
-        })
+      const message = createMessage({
+        type: commandMessageTypes.COMMAND_PROGRESS,
+        payload: {
+          commandId,
+          command: updatedCommandList.toJSON({ flat: true })
+        }
+      })
+
+      await sendMessageRequest(
+        (request, callback) => chrome.runtime.sendMessage(request, callback),
+        message
       )
     } catch (error) {
-      console.error('Unable to report URL command progress.', error)
+      console.error('Unable to report command progress.', error)
     }
   }
 
@@ -54,29 +60,30 @@ const executeCommand = async ({ message, line, context, isTermOpen, origin, even
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (!isCommandMessage(message) || message.type !== commandMessageTypes.RUN_COMMAND) return
+  if (!isMessage(message) || message.type !== commandMessageTypes.RUN_COMMAND) return
 
   const extensionOrigin = chrome.runtime.getURL('')
-  const { line, tab, context, isTermOpen, origin, event } = message.payload
+  const { commandId, line, tab, context, isTermOpen, origin, event } = message.payload
 
   if (
     !tab ||
     !sender.url?.startsWith(extensionOrigin) ||
-    message.commandId === null ||
+    typeof commandId !== 'string' ||
+    !commandId ||
     typeof line !== 'string' ||
     typeof tab !== 'object' ||
     typeof context !== 'string' ||
     typeof origin !== 'string'
   ) {
-    sendResponse(createCommandResponse(message, { error: 'Invalid offscreen command request.' }))
+    sendResponse(createMessageResponse(message, { error: 'Invalid offscreen command request.' }))
     return
   }
 
-  executeCommand({ message, line, tab, context, isTermOpen, origin, event })
-    .then(data => sendResponse(createCommandResponse(message, { data })))
+  executeCommand({ commandId, line, tab, context, isTermOpen, origin, event })
+    .then(data => sendResponse(createMessageResponse(message, { data })))
     .catch(error =>
       sendResponse(
-        createCommandResponse(message, {
+        createMessageResponse(message, {
           error: error instanceof Error ? error.message : String(error)
         })
       )

@@ -2,12 +2,14 @@ import commandBases from '@src/commands'
 import CommandParser from '@src/libs/command-parser/manual'
 import Storage from '@src/libs/storage/manual'
 
+import { getStorageValue1, setStorageValue1 } from '@src/browser-api/storage.api'
 import { getCurrentTab, getTab } from '@src/browser-api/tabs.api'
 import { bannerTypes } from '@src/constants/banners.constants'
 import { commandMessageTypes } from '@src/constants/command-messages.constants'
 import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
 import { queueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
+import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import {
   createMessage,
   createMessageResponse,
@@ -90,30 +92,30 @@ const runCommandInOffscreen = async payload => {
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
 
 chrome.tabs.onActivated.addListener(async activeInfo => {
-  const storage = await getStorage()
-  const config = storage.get(storageKeys.CONFIG)
-  const switchTabAutomatically = config.getValueById(configInputIds.SWITCH_TAB_AUTOMATICALLY)
+  const config = await getStorageValue1(storageKeys.CONFIG)
+  const switchTabAutomatically = getConfigValueByInputId(
+    config,
+    configInputIds.SWITCH_TAB_AUTOMATICALLY
+  )
 
   if (!switchTabAutomatically) return
   const tab = await getTab({ tabId: activeInfo.tabId })
 
-  storage.set(storageKeys.TAB, tab)
+  setStorageValue1(storageKeys.TAB, tab)
 })
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, updatedTab) => {
   if (changeInfo.status !== 'complete') return
-  const storage = await getStorage()
-  const tab = storage.get(storageKeys.TAB)
+  const tab = await getStorageValue1(storageKeys.TAB)
 
-  if (tab.id === tabId) storage.set(storageKeys.TAB, updatedTab)
+  if (tab.id === tabId) setStorageValue1(storageKeys.TAB, updatedTab)
 })
 
 chrome.runtime.onInstalled.addListener(async () => {
-  const storage = await getStorage()
   const tab = await getCurrentTab()
 
-  storage.set(storageKeys.TAB, tab)
   await ensureOffscreenIsActive()
+  setStorageValue1(storageKeys.TAB, tab)
 })
 
 chrome.storage.onChanged.addListener(async changes => {

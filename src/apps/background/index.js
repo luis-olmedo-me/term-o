@@ -5,12 +5,9 @@ import Storage from '@src/libs/storage/manual'
 import { getStorageValue1, setStorageValue1 } from '@src/browser-api/storage.api'
 import { getCurrentTab, getTab } from '@src/browser-api/tabs.api'
 import { bannerTypes } from '@src/constants/banners.constants'
-import { commandMessageTypes } from '@src/constants/command-messages.constants'
 import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
-import { queueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
-import { createMessageResponse, isMessage } from '@src/helpers/message-transport.helpers'
 import { setUpHandlers } from '@src/helpers/process.helpers'
 import processManager from '@src/libs/process-manager'
 import processHandlers from './process-handlers'
@@ -117,46 +114,7 @@ chrome.storage.onChanged.addListener(async changes => {
   }
 })
 
-const handleCommandProgress = async (message, sender, sendResponse) => {
-  const { commandId, command } = message.payload
-
-  if (
-    sender.url !== chrome.runtime.getURL('offscreen.html') ||
-    !commandId ||
-    !command ||
-    typeof command.id !== 'string' ||
-    typeof command.status !== 'string'
-  ) {
-    sendResponse(createMessageResponse(message, { error: 'Invalid command progress update.' }))
-    return
-  }
-
-  const storage = await getStorage()
-  const queue = storage.get(storageKeys.QUEUE)
-  const queueItem = queue.managed.find(item => item.id === commandId)
-
-  if (queueItem?.status === queueStatuses.IN_PROGRESS) {
-    queue.change(commandId, command)
-  }
-
-  sendResponse(createMessageResponse(message, { data: { updated: !!queueItem } }))
-}
-
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (isMessage(request) && request.type === commandMessageTypes.COMMAND_PROGRESS) {
-    handleCommandProgress(request, sender, sendResponse).catch(error => {
-      sendResponse(
-        createMessageResponse(request, {
-          error: error instanceof Error ? error.message : String(error)
-        })
-      )
-    })
-
-    return true
-  }
-
-  return backgroundHandler(request, sender, sendResponse)
-})
+chrome.runtime.onMessage.addListener(backgroundHandler)
 
 chrome.runtime.onConnect.addListener(port => {
   if (port.name !== 'sidepanel') return

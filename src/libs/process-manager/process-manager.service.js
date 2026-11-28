@@ -194,6 +194,14 @@ class ProcessManager {
     })
   }
 
+  updateCommandProgress({ commandId, command }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_COMMAND_PROGRESS,
+      defaultResponse: null,
+      data: { commandId, command }
+    })
+  }
+
   getFontsAvailable() {
     return createWorkerProcessRequest({
       type: processNames.GET_FONTS_AVAILABLE,

@@ -37,5 +37,6 @@ export const processNames = {
   UPDATE_TAB: 'update-tab',
   UPDATE_WINDOW: 'update-window',
   TRIGGER_EVENT: 'trigger-event',
+  UPDATE_COMMAND_PROGRESS: 'update-command-progress',
   UPLOAD_FILE: 'upload-file'
 }

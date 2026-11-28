@@ -1,8 +1,6 @@
 import commandBases from '@src/commands'
 import CommandParser from '@src/libs/command-parser/manual'
-
-import { commandMessageTypes } from '@src/constants/command-messages.constants'
-import { createMessage, sendMessageRequest } from '@src/helpers/message-transport.helpers'
+import processManager from '@src/libs/process-manager'
 
 export default async (resolve, reject, data, { sender }) => {
   const { commandId, line, tab, context, isTermOpen, origin, event } = data
@@ -37,18 +35,10 @@ export default async (resolve, reject, data, { sender }) => {
 
   const sendProgress = async updatedCommandList => {
     try {
-      const message = createMessage({
-        type: commandMessageTypes.COMMAND_PROGRESS,
-        payload: {
-          commandId,
-          command: updatedCommandList.toJSON({ flat: true })
-        }
+      await processManager.updateCommandProgress({
+        commandId,
+        command: updatedCommandList.toJSON({ flat: true })
       })
-
-      await sendMessageRequest(
-        (request, callback) => chrome.runtime.sendMessage(request, callback),
-        message
-      )
     } catch (error) {
       console.error('Unable to report command progress.', error)
     }

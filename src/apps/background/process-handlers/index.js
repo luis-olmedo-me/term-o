@@ -17,6 +17,7 @@ import createTab from './create-tab.process'
 import reloadTab from './reload-tab.process'
 import updateTab from './update-tab.process'
 import updateWindow from './update-window.process'
+import updateCommandProgress from './update-command-progress.process'
 
 import { processNames } from '@src/constants/process.constants'
 
@@ -39,5 +40,6 @@ export default {
   [processNames.RELOAD_TAB]: reloadTab,
   [processNames.SET_STORAGE_VALUE]: setStorageValue,
   [processNames.UPDATE_TAB]: updateTab,
+  [processNames.UPDATE_COMMAND_PROGRESS]: updateCommandProgress,
   [processNames.UPDATE_WINDOW]: updateWindow
 }

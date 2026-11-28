@@ -10,13 +10,9 @@ import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants
 import { queueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
-import {
-  createMessage,
-  createMessageResponse,
-  isMessage,
-  sendMessageRequest
-} from '@src/helpers/message-transport.helpers'
+import { createMessageResponse, isMessage } from '@src/helpers/message-transport.helpers'
 import { setUpHandlers } from '@src/helpers/process.helpers'
+import processManager from '@src/libs/process-manager'
 import processHandlers from './process-handlers'
 import { executeNextQueuedCommand } from './queue.runner'
 
@@ -72,21 +68,7 @@ const ensureOffscreenIsActive = async () => {
 const runCommandInOffscreen = async payload => {
   await ensureOffscreenIsActive()
 
-  const message = createMessage({
-    type: commandMessageTypes.RUN_COMMAND,
-    payload
-  })
-
-  const result = await sendMessageRequest(
-    (request, callback) => chrome.runtime.sendMessage(request, callback),
-    message
-  )
-
-  if (!result || typeof result !== 'object') {
-    throw new Error('The offscreen document returned no command result.')
-  }
-
-  return result
+  return processManager.runCommandInOffscreen(payload)
 }
 
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })

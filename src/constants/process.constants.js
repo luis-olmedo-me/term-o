@@ -31,6 +31,7 @@ export const processNames = {
   READ_VARIABLE: 'read-variable',
   REQUEST_ELEMENT: 'request-element',
   REQUEST_INPUT: 'request-input',
+  RUN_COMMAND: 'run-command',
   SET_STORAGE: 'set-storage',
   SET_STORAGE_VALUE: 'set-storage-value',
   UPDATE_TAB: 'update-tab',

@@ -17,6 +17,8 @@ export default async (resolve, reject, data) => {
 
     resolve(response)
   } catch (error) {
-    reject(overwriteMessage(error instanceof Error ? error.message : String(error)))
+    const message = overwriteMessage(error instanceof Error ? error.message : String(error))
+
+    reject(message)
   }
 }

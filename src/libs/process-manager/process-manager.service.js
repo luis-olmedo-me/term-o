@@ -186,6 +186,14 @@ class ProcessManager {
     })
   }
 
+  runCommandInOffscreen({ commandId, line, origin, tab, context, isTermOpen, event }) {
+    return createWorkerProcessRequest({
+      type: processNames.RUN_COMMAND,
+      defaultResponse: null,
+      data: { commandId, line, origin, tab, context, isTermOpen, event }
+    })
+  }
+
   getFontsAvailable() {
     return createWorkerProcessRequest({
       type: processNames.GET_FONTS_AVAILABLE,

@@ -1,4 +1,5 @@
 import { setStorageValue1 } from '@src/browser-api/storage.api'
+import { commandStatuses } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
 import { queueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
@@ -47,7 +48,10 @@ export const executeNextQueuedCommand = async ({
 
     await updateInQueue(id, {
       command: result,
-      status: queueStatuses.DONE
+      status:
+        result.status === commandStatuses.ERROR
+          ? queueStatuses.FAILED
+          : queueStatuses.DONE
     })
   } catch (error) {
     const command = commandList._nodes.find(node => !node.finished)
@@ -57,7 +61,7 @@ export const executeNextQueuedCommand = async ({
 
     await updateInQueue(id, {
       command: commandList.toJSON({ flat: true }),
-      status: queueStatuses.DONE
+      status: queueStatuses.INTERRUPTED
     })
   }
 

@@ -41,9 +41,12 @@ export class CommandList extends EventListener {
   }
 
   async execute() {
-    for (let index = 0; index < this._nodes.length; index++) {
-      const command = this._nodes[index]
-      const previousCommand = this._nodes[index - 1]
+    const onUpdate = this._onUpdate.bind(this)
+    const originalNodes = this._nodes
+
+    for (let index = 0; index < originalNodes.length; index++) {
+      const command = originalNodes[index]
+      const previousCommand = originalNodes[index - 1]
 
       const hasArgsPending = command.hasArgsPending
       const hasPreviousCommand = Boolean(previousCommand)
@@ -51,27 +54,25 @@ export class CommandList extends EventListener {
 
       if (command.failed) break
       command.share(this._shared)
-      command.addEventListener('update', this._onUpdate)
+      command.addEventListener('update', onUpdate)
 
       if (!hasPreviousCommand && hasArgsPending) throwParamsError(command)
       else if (!hasPreviousParams && hasArgsPending) throwParamsError(command)
       else if (hasArgsPending) await command.executePerLogs(previousCommand)
       else await command.execute()
 
-      command.removeEventListener('update', this._onUpdate)
+      command.removeEventListener('update', onUpdate)
       if (command.failed) break
     }
 
-    this._onUpdate()
+    onUpdate()
   }
 
-  hideUntil(id) {
+  cutFrom(id) {
     const indexCut = this._nodes.findIndex(node => node.id === id)
 
     if (indexCut === -1) return
-    this._nodes.forEach((node, index) => {
-      if (index <= indexCut) node.hide()
-    })
+    this._nodes = this._nodes.slice(indexCut)
   }
 
   toJSON(options = {}) {

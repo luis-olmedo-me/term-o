@@ -9,6 +9,6 @@ export const clearHandler = async command => {
   if (origin !== origins.MANUAL)
     throw 'Clearing the terminal is only allowed through direct user interaction.'
 
-  commandList.hideUntil(command.id)
+  commandList.cutFrom(command.id)
   await processManager.clearQueue()
 }

@@ -202,6 +202,14 @@ class ProcessManager {
     })
   }
 
+  queueChanged({ isTermOpen }) {
+    return createWorkerProcessRequest({
+      type: processNames.QUEUE_CHANGED,
+      defaultResponse: null,
+      data: { isTermOpen }
+    })
+  }
+
   claimNextQueueItem() {
     return createWorkerProcessRequest({
       type: processNames.CLAIM_NEXT_QUEUE_ITEM,

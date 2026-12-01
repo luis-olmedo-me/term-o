@@ -9,6 +9,7 @@ export const processNames = {
   EXECUTE_CODE: 'execute-code',
   EXECUTE_COMMAND: 'execute-command',
   ADD_QUEUE_ITEM: 'add-queue-item',
+  QUEUE_CHANGED: 'queue-changed',
   GET_QUEUE: 'get-queue',
   CLAIM_NEXT_QUEUE_ITEM: 'claim-next-queue-item',
   UPDATE_QUEUE_ITEM: 'update-queue-item',

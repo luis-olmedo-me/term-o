@@ -11,10 +11,10 @@ import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { setUpHandlers } from '@src/helpers/process.helpers'
 import processManager from '@src/libs/process-manager'
 import processHandlers from './process-handlers'
-import { executeNextQueuedCommand } from './queue.runner'
 
 let commandParserInstance
 let sidePanelPort = null
+let offscreenCreation
 
 const getCommandParser = async () => {
   if (!commandParserInstance) commandParserInstance = new CommandParser(commandBases)
@@ -43,19 +43,25 @@ const backgroundHandler = setUpHandlers(processHandlers, async (_request, sender
 const ensureOffscreenIsActive = async () => {
   const exists = await chrome.offscreen.hasDocument()
 
-  if (!exists) {
-    await chrome.offscreen.createDocument({
-      url: 'offscreen.html',
-      reasons: ['IFRAME_SCRIPTING'],
-      justification: 'Secure execution of dynamic code inside a sandboxed iframe.'
-    })
+  if (exists) return
+  if (offscreenCreation) return offscreenCreation
+
+  offscreenCreation = chrome.offscreen.createDocument({
+    url: 'offscreen.html',
+    reasons: ['IFRAME_SCRIPTING'],
+    justification: 'Secure execution of dynamic code inside a sandboxed iframe.'
+  })
+
+  try {
+    await offscreenCreation
+  } finally {
+    offscreenCreation = null
   }
 }
 
-const runCommandInOffscreen = async payload => {
+const notifyOffscreenQueueChanged = async () => {
   await ensureOffscreenIsActive()
-
-  return processManager.runCommandInOffscreen(payload)
+  await processManager.queueChanged({ isTermOpen: !!sidePanelPort })
 }
 
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
@@ -83,21 +89,17 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, updatedTab) => {
 chrome.runtime.onInstalled.addListener(async () => {
   const tab = await getCurrentTab()
 
-  await ensureOffscreenIsActive()
-  setStorageValue1(storageKeys.TAB, tab)
+  await setStorageValue1(storageKeys.TAB, tab)
+  await notifyOffscreenQueueChanged()
 })
 
 chrome.storage.onChanged.addListener(async changes => {
-  const hasQueueChanges = storageKeys.QUEUE in changes
+  if (!(storageKeys.QUEUE in changes)) return
 
-  if (hasQueueChanges) {
-    const commandParser = await getCommandParser()
-
-    await executeNextQueuedCommand({
-      commandParser,
-      isTermOpen: !!sidePanelPort,
-      runCommandInOffscreen
-    })
+  try {
+    await notifyOffscreenQueueChanged()
+  } catch (error) {
+    console.error('Unable to notify the offscreen queue scheduler.', error)
   }
 })
 
@@ -109,6 +111,19 @@ chrome.runtime.onConnect.addListener(port => {
 
   port.onDisconnect.addListener(() => {
     sidePanelPort = null
+    notifyOffscreenQueueChanged().catch(error => {
+      console.error('Unable to notify the offscreen queue scheduler.', error)
+    })
+  })
+
+  notifyOffscreenQueueChanged().catch(error => {
+    console.error('Unable to notify the offscreen queue scheduler.', error)
+  })
+})
+
+chrome.runtime.onStartup.addListener(() => {
+  notifyOffscreenQueueChanged().catch(error => {
+    console.error('Unable to restart the offscreen queue scheduler.', error)
   })
 })
 

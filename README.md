@@ -76,22 +76,20 @@ dom --search --tag "button" --see-xpath
 
 Screenshots (already included in the repo):
 
-<div style="display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;">
-  <div style="text-align: center;">
-    <img src="docs/assets/install-step-1.png" alt="Developer mode" width="280" />
-    <p style="margin: 8px 0 0; font-size: 12px;">Developer mode</p>
-  </div>
-  <div style="font-size: 28px; color: #666; line-height: 1;">→</div>
-  <div style="text-align: center;">
-    <img src="docs/assets/install-step-2.png" alt="Load unpacked" width="280" />
-    <p style="margin: 8px 0 0; font-size: 12px;">Load unpacked</p>
-  </div>
-  <div style="font-size: 28px; color: #666; line-height: 1;">→</div>
-  <div style="text-align: center;">
-    <img src="docs/assets/install-step-3.png" alt="Extension loaded" width="280" />
-    <p style="margin: 8px 0 0; font-size: 12px;">Extension loaded</p>
-  </div>
-</div>
+<figure>
+  <img src="docs/assets/install-step-1.png" alt="Developer mode" width="280" />
+  <figcaption style="margin: 4px 0 16px 8px; font-size: 12px;">Developer mode</figcaption>
+</figure>
+
+<figure>
+  <img src="docs/assets/install-step-2.png" alt="Load unpacked" width="280" />
+  <figcaption style="margin: 4px 0 16px 8px; font-size: 12px;">Load unpacked</figcaption>
+</figure>
+
+<figure>
+  <img src="docs/assets/install-step-3.png" alt="Extension loaded" width="280" />
+  <figcaption style="margin: 4px 0 16px 8px; font-size: 12px;">Extension loaded</figcaption>
+</figure>
 
 Tip: If the extension needs additional permissions, the browser will prompt when the extension is loaded.
 

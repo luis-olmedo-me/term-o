@@ -7,7 +7,6 @@
   gap: $space-400;
   cursor: text;
   margin-right: $space-400;
-  background-color: transparent;
   padding-top: $space-700;
   overflow-x: hidden;
   overflow-y: scroll;
@@ -32,6 +31,38 @@
   }
 }
 
+.viewer__command_wrapper {
+  position: relative;
+
+  &___mod_event {
+    padding-left: $space-400;
+
+    &::before {
+      position: absolute;
+      top: $space-200;
+      bottom: $space-200;
+      left: 0;
+      border-radius: 0 $radius-200 $radius-200 0;
+      background-color: with-opacity($colors-brightBlack, 0.4);
+      width: $space-400;
+      content: '';
+    }
+  }
+
+  &___mod_separated {
+    border-bottom: $space-50 dashed with-opacity($colors-brightBlack, 0.2);
+    padding-block: $space-200;
+
+    &:first-child {
+      border-top: $space-50 dashed with-opacity($colors-brightBlack, 0.2);
+    }
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
 .viewer__command {
   position: relative;
   padding: 0 $space-400 0 $space-800;
@@ -48,35 +79,35 @@
       background-color: with-opacity(currentColor, 0.5);
     }
   }
+  &::before {
+    position: absolute;
+    top: 0.5rem;
+    left: $space-275;
+    transition:
+      background-color 0.2s ease-in-out,
+      box-shadow 0.2s ease-in-out;
+    border-radius: $radius-200;
+    background-color: with-opacity($colors-brightBlack, 0.2);
+    width: $space-200;
+    height: calc(100% - 1rem);
+    content: '';
+
+    @include theme-mode(light) {
+      border: $space-50 solid with-opacity($colors-brightBlack, 0.2);
+    }
+  }
 
   &___mod_truncated {
     display: flex;
     flex-direction: column;
   }
-
-  &___origin_manual,
-  &___origin_auto {
+  &___mod_collapsed {
     &::before {
-      position: absolute;
-      top: 0.5rem;
-      left: $space-275;
-      transition:
-        background-color 0.2s ease-in-out,
-        box-shadow 0.2s ease-in-out;
-      border-radius: $radius-200;
-      background-color: with-opacity($colors-brightBlack, 0.2);
-      width: $space-200;
-      height: calc(100% - 1rem);
-      content: '';
-
-      @include theme-mode(light) {
-        border: $space-50 solid with-opacity($colors-brightBlack, 0.2);
-      }
+      display: none;
     }
-
-    &.viewer__command___indicator_half_dot::before {
-      left: 0;
-      border-radius: 0 $radius-200 $radius-200 0;
+    &::after {
+      top: 50%;
+      transform: translateY(-50%);
     }
   }
 
@@ -91,9 +122,18 @@
     color: $colors-brightWhite;
   }
 
-  &___indicator_none::after {
-    display: none;
+  &___indicator_none {
+    padding: 0 $space-400 0 $space-300;
+
+    &::after,
+    &::before {
+      display: none;
+    }
   }
+  &___indicator_dot.viewer__command___mod_auto {
+    padding: 0 $space-400 0 $space-600;
+  }
+  &___indicator_none::after,
   &___indicator_dot::after {
     left: $space-275;
     border-radius: $radius-200;
@@ -109,6 +149,10 @@
       width: $space-250;
       height: $space-200;
     }
+    &::before {
+      left: 0;
+      border-radius: 0 $radius-200 $radius-200 0;
+    }
   }
 
   &___mod_lighted.viewer__command___indicator_half_dot::after,
@@ -120,51 +164,63 @@
       background-color: with-opacity(currentColor, 0.8);
     }
   }
+}
 
-  &___origin_auto {
-    opacity: 0.8;
+.command__button {
+  display: inline-block;
+  align-items: center;
+  vertical-align: middle;
+  transition:
+    background-color 0.1s ease-in-out,
+    border-radius 0.1s ease-in-out 0.3s,
+    border-color 0.2s ease-in-out,
+    color 0.1s ease-in-out;
+  cursor: pointer;
+  margin-left: 1ch;
+  outline: none;
+  border: $space-50 solid transparent;
+  border-radius: $radius-200;
+  background-color: with-opacity($colors-white, 0.1);
+  padding: 0;
+  color: $colors-foreground;
+  font-size: $fontSize-50;
+  line-height: 0;
+  font-family: $font;
 
-    &.viewer__command___indicator_half_dot {
-      padding: 0 $space-400 0 $space-900;
+  @include theme-mode(light) {
+    border-color: with-opacity($colors-brightBlack, 0.3);
+  }
+  @include theme-variant(outlined) {
+    border-color: $colors-brightBlack;
+  }
 
-      &::before,
-      &::after {
-        left: $space-400;
-      }
+  &:focus,
+  &:active {
+    outline: none;
+  }
+
+  &:hover {
+    background-color: with-opacity($colors-accent, 0.8);
+    color: $colors-brightWhite;
+
+    @include theme-mode(light) {
+      border-color: $colors-brightBlack;
     }
-
-    &.viewer__command___indicator_dot,
-    &.viewer__command___indicator_none {
-      padding: 0 $space-400 0 $space-1000;
-
-      &::before,
-      &::after {
-        left: $space-800;
-      }
+    @include theme-mode(dark) {
+      border-color: $colors-accent;
     }
+  }
+
+  &:active {
+    background-color: with-opacity($colors-accent, 0.5);
   }
 }
 
-.viewer__command_auto {
-  position: absolute;
-  top: 0.25rem;
-  left: 0;
-  transition:
-    background-color 0.2s ease-in-out,
-    box-shadow 0.2s ease-in-out;
-  cursor: pointer;
-  box-sizing: border-box;
-  border-radius: 0 $radius-200 $radius-200 0;
-  background-color: with-opacity($colors-brightBlack, 0.4);
-  width: $space-400;
-  height: calc(100% - 0.5rem);
+.command__mark {
+  rotate: 90deg;
+  transition: rotate 0.2s ease-in-out;
 
-  &:hover {
-    background-color: with-opacity($colors-accent, 0.4);
-  }
-
-  @include theme-mode(light) {
-    border: solid $colors-brightBlack;
-    border-width: $space-50 $space-50 $space-50 0;
+  &___state_open {
+    rotate: -90deg;
   }
 }

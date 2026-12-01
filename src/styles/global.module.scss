@@ -28,13 +28,7 @@ body {
 
   &::-webkit-scrollbar-track {
     cursor: pointer;
-    background-image: linear-gradient(
-      180deg,
-      $colors-background 5%,
-      with-opacity($colors-brightBlack, 0.2) 10%,
-      with-opacity($colors-brightBlack, 0.2) 90%,
-      $colors-background 95%
-    );
+    background-color: with-opacity($colors-brightBlack, 0.2);
   }
 
   &::-webkit-scrollbar-thumb {

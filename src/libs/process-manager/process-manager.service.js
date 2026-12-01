@@ -186,6 +186,78 @@ class ProcessManager {
     })
   }
 
+  getQueue() {
+    return createWorkerProcessRequest({
+      type: processNames.GET_QUEUE,
+      defaultResponse: [],
+      data: null
+    })
+  }
+
+  addQueueItem({ line, origin, tab, event = null }) {
+    return createWorkerProcessRequest({
+      type: processNames.ADD_QUEUE_ITEM,
+      defaultResponse: null,
+      data: { line, origin, tab, event }
+    })
+  }
+
+  queueChanged({ isTermOpen }) {
+    return createWorkerProcessRequest({
+      type: processNames.QUEUE_CHANGED,
+      defaultResponse: null,
+      data: { isTermOpen }
+    })
+  }
+
+  claimNextQueueItem() {
+    return createWorkerProcessRequest({
+      type: processNames.CLAIM_NEXT_QUEUE_ITEM,
+      defaultResponse: null,
+      data: null
+    })
+  }
+
+  updateQueueItem({ queueId, value }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_QUEUE_ITEM,
+      defaultResponse: null,
+      data: { queueId, value }
+    })
+  }
+
+  deleteQueueItem({ queueId }) {
+    return createWorkerProcessRequest({
+      type: processNames.DELETE_QUEUE_ITEM,
+      defaultResponse: null,
+      data: { queueId }
+    })
+  }
+
+  clearQueue() {
+    return createWorkerProcessRequest({
+      type: processNames.CLEAR_QUEUE,
+      defaultResponse: [],
+      data: null
+    })
+  }
+
+  runCommandInOffscreen({ commandId, line, origin, tab, context, isTermOpen, event }) {
+    return createWorkerProcessRequest({
+      type: processNames.RUN_COMMAND,
+      defaultResponse: null,
+      data: { commandId, line, origin, tab, context, isTermOpen, event }
+    })
+  }
+
+  updateCommandProgress({ commandId, command }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_COMMAND_PROGRESS,
+      defaultResponse: null,
+      data: { commandId, command }
+    })
+  }
+
   getFontsAvailable() {
     return createWorkerProcessRequest({
       type: processNames.GET_FONTS_AVAILABLE,
@@ -199,6 +271,132 @@ class ProcessManager {
       type: processNames.GET_EVENTS,
       defaultResponse: [],
       data: null
+    })
+  }
+
+  getStorageValue({ key }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_STORAGE_VALUE,
+      defaultResponse: null,
+      data: { key }
+    })
+  }
+
+  setStorageValue({ key, value }) {
+    return createWorkerProcessRequest({
+      type: processNames.SET_STORAGE_VALUE,
+      defaultResponse: null,
+      data: { key, value }
+    })
+  }
+
+  getTabsSearch({
+    muted,
+    unmuted,
+    active,
+    lastFocusedWindow,
+    byIncognito,
+    byTitle,
+    byUrl,
+    byWindowId,
+    byGroupId,
+    byTabId
+  }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_TABS_SEARCH,
+      defaultResponse: [],
+      data: {
+        muted,
+        unmuted,
+        active,
+        lastFocusedWindow,
+        byIncognito,
+        byTitle,
+        byUrl,
+        byWindowId,
+        byGroupId,
+        byTabId
+      }
+    })
+  }
+
+  getTab({ tabId }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_TAB,
+      defaultResponse: null,
+      data: { tabId }
+    })
+  }
+
+  getCurrentTab() {
+    return createWorkerProcessRequest({
+      type: processNames.GET_CURRENT_TAB,
+      defaultResponse: null,
+      data: null
+    })
+  }
+
+  createTab({ url, active, wait }) {
+    return createWorkerProcessRequest({
+      type: processNames.CREATE_TAB,
+      defaultResponse: null,
+      data: { url, active, wait }
+    })
+  }
+
+  reloadTab({ tabId, wait }) {
+    return createWorkerProcessRequest({
+      type: processNames.RELOAD_TAB,
+      defaultResponse: null,
+      data: { tabId, wait }
+    })
+  }
+
+  updateTab({ tabId, selected }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_TAB,
+      defaultResponse: null,
+      data: { tabId, selected }
+    })
+  }
+
+  closeTab({ tabId }) {
+    return createWorkerProcessRequest({
+      type: processNames.CLOSE_TAB,
+      defaultResponse: null,
+      data: { tabId }
+    })
+  }
+
+  getWindow({ windowId }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_WINDOW,
+      defaultResponse: null,
+      data: { windowId }
+    })
+  }
+
+  updateWindow({ windowId, focused }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_WINDOW,
+      defaultResponse: null,
+      data: { windowId, focused }
+    })
+  }
+
+  getTabsHistory({ byTitle, byUrl, startTime, maxResults, endTime }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_TABS_HISTORY,
+      defaultResponse: [],
+      data: { byTitle, byUrl, startTime, maxResults, endTime }
+    })
+  }
+
+  deleteTabsHistory({ startTime, endTime }) {
+    return createWorkerProcessRequest({
+      type: processNames.DELETE_TABS_HISTORY,
+      defaultResponse: null,
+      data: { startTime, endTime }
     })
   }
 

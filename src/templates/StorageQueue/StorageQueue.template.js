@@ -3,7 +3,11 @@ import StorageSimple from '@src/templates/StorageSimple'
 import { bannerTypes } from '@src/constants/banners.constants'
 import { commandStatuses } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
-import { queueStatuses, visibleStatuses } from '@src/constants/queue.constants'
+import {
+  queueStatuses,
+  terminalQueueStatuses,
+  visibleStatuses
+} from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { limitQueueByConfig, updateQueueValueIn } from '@src/helpers/queue.helpers'
 import { createUUIDv4 } from '@src/helpers/utils.helpers'
@@ -74,14 +78,14 @@ export class StorageQueue extends StorageSimple {
     const match = this._cache.find(item => item.id === id)
 
     if (!match) return null
-    const scheduledQueue = this.$latest().value.filter(item => {
-      const isScheduled = item.status === queueStatuses.SCHEDULED
+    const pendingQueue = this.$latest().value.filter(item => {
+      const isPending = item.status === queueStatuses.PENDING
       const isInMatch = match.queue.some(matchItem => matchItem.id === item.id)
 
-      return isScheduled && !isInMatch
+      return isPending && !isInMatch
     })
 
-    return match.queue.concat(scheduledQueue)
+    return match.queue.concat(pendingQueue)
   }
 
   handleInit() {
@@ -96,10 +100,7 @@ export class StorageQueue extends StorageSimple {
     const banners = this.$storageService.get(storageKeys.BANNERS)
 
     const newQueue = this.$latest().value.filter(
-      ({ command }) =>
-        !command ||
-        command.status === commandStatuses.EXECUTING ||
-        command.status === commandStatuses.IDLE
+      ({ status }) => !terminalQueueStatuses.includes(status)
     )
     const current = newQueue.map(item => item.id)
     const newCache = this._cache.filter(item => current.includes(item.id))
@@ -119,7 +120,7 @@ export class StorageQueue extends StorageSimple {
   scheduleAddition(line, origin, tab, event = null) {
     const id = createUUIDv4()
     const command = null
-    const status = queueStatuses.SCHEDULED
+    const status = queueStatuses.PENDING
 
     this._additions = this._additions.concat({ id, line, origin, tab, event, status, command })
 
@@ -139,7 +140,7 @@ export class StorageQueue extends StorageSimple {
   add(line, origin, tab, event = null) {
     const id = createUUIDv4()
     const command = null
-    const status = queueStatuses.SCHEDULED
+    const status = queueStatuses.PENDING
 
     const newValue = [...this.$latest().value, { id, line, origin, tab, event, status, command }]
 
@@ -176,7 +177,7 @@ export class StorageQueue extends StorageSimple {
     const isExecuting = this.getIsExecuting()
 
     if (isExecuting) return null
-    const nextItem = queue.find(({ status }) => status === queueStatuses.SCHEDULED)
+    const nextItem = queue.find(({ status }) => status === queueStatuses.PENDING)
 
     if (!nextItem) return null
     const newQueue = queue.map(item =>

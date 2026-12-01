@@ -161,7 +161,6 @@ export class Command extends EventListener {
 
   changeStatus(newStatus) {
     this.status = newStatus
-    this.dispatchEvent('statuschange', this)
   }
 
   hide() {

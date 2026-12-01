@@ -1,33 +1,30 @@
 import commandBases from '@src/commands'
 import CommandParser from '@src/libs/command-parser/manual'
-import Storage from '@src/libs/storage/manual'
 
+import { getStorageValue1, setStorageValue1 } from '@src/browser-api/storage.api'
 import { getCurrentTab, getTab } from '@src/browser-api/tabs.api'
 import { bannerTypes } from '@src/constants/banners.constants'
 import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
-import { createContext } from '@src/helpers/contexts.helpers'
+import { convertAddonsToCommands } from '@src/helpers/addons.helpers'
+import { getConfigValueByInputId } from '@src/helpers/config.helpers'
+import { setUpHandlers } from '@src/helpers/process.helpers'
+import processManager from '@src/libs/process-manager'
 import processHandlers from './process-handlers'
 
-let storageInstance
 let commandParserInstance
 let sidePanelPort = null
+let offscreenCreation
 
-const getStorage = async () => {
-  if (!storageInstance) storageInstance = new Storage().handleStorageChangesManually()
-  if (!storageInstance.initiated) await storageInstance.init()
-
-  return storageInstance
-}
-
-const getCommandParser = storage => {
+const getCommandParser = async () => {
   if (!commandParserInstance) commandParserInstance = new CommandParser(commandBases)
 
-  const aliases = storage.get(storageKeys.ALIASES)
-  const addons = storage.get(storageKeys.ADDONS)
+  const [aliases, addons] = await Promise.all([
+    getStorageValue1(storageKeys.ALIASES),
+    getStorageValue1(storageKeys.ADDONS)
+  ])
 
-  const addonNames = addons.values.map(addon => addon.name)
-  const externalBases = addons.asCommands(addonNames)
+  const externalBases = convertAddonsToCommands(addons)
 
   commandParserInstance.setAliases(aliases)
   commandParserInstance.setExternalBases(externalBases)
@@ -35,111 +32,78 @@ const getCommandParser = storage => {
   return commandParserInstance
 }
 
-const handleQueueChange = async (storage, commandParser) => {
-  const queue = storage.get(storageKeys.QUEUE)
-  const queueItem = queue.next()
-
-  if (queue.isExecuting || !queueItem) return
-
-  const originalTab = storage.get(storageKeys.TAB)
-  const config = storage.get(storageKeys.CONFIG)
-
-  const id = queueItem.id
-  const tab = queueItem.tab || originalTab
-  const origin = queueItem.origin
-  const event = queueItem.event
-
-  if (queueItem.tab) storage.set(storageKeys.TAB, queueItem.tab)
-
-  const contextInputValue = config.getValueById(configInputIds.CONTEXT)
-  const isTermOpen = !!sidePanelPort
-
-  const context = createContext(contextInputValue, tab)
-  const commandList = commandParser.read(queueItem.line)
-
-  if (event) commandList.preloadParams(event.params)
-  commandList.share({ storage, isTermOpen, context, origin, event, commandList })
-  queue.change(id, commandList.toJSON({ flat: true }))
-  commandList.addEventListener('update', () => queue.change(id, commandList.toJSON({ flat: true })))
-
-  await commandList.execute()
-
-  if (queueItem.tabId) storage.set(storageKeys.TAB, originalTab)
-  queue.complete(queueItem.id)
-}
+const backgroundHandler = setUpHandlers(processHandlers, async (_request, sender) => {
+  return {
+    sender,
+    commandParser: await getCommandParser(),
+    isTermOpen: !!sidePanelPort
+  }
+})
 
 const ensureOffscreenIsActive = async () => {
   const exists = await chrome.offscreen.hasDocument()
 
-  if (!exists) {
-    await chrome.offscreen.createDocument({
-      url: 'offscreen.html',
-      reasons: ['IFRAME_SCRIPTING'],
-      justification: 'Secure execution of dynamic code inside a sandboxed iframe.'
-    })
+  if (exists) return
+  if (offscreenCreation) return offscreenCreation
+
+  offscreenCreation = chrome.offscreen.createDocument({
+    url: 'offscreen.html',
+    reasons: ['IFRAME_SCRIPTING'],
+    justification: 'Secure execution of dynamic code inside a sandboxed iframe.'
+  })
+
+  try {
+    await offscreenCreation
+  } finally {
+    offscreenCreation = null
   }
+}
+
+const notifyOffscreenQueueChanged = async () => {
+  await ensureOffscreenIsActive()
+  await processManager.queueChanged({ isTermOpen: !!sidePanelPort })
 }
 
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
 
 chrome.tabs.onActivated.addListener(async activeInfo => {
-  const storage = await getStorage()
-  const config = storage.get(storageKeys.CONFIG)
-  const switchTabAutomatically = config.getValueById(configInputIds.SWITCH_TAB_AUTOMATICALLY)
+  const config = await getStorageValue1(storageKeys.CONFIG)
+  const switchTabAutomatically = getConfigValueByInputId(
+    config,
+    configInputIds.SWITCH_TAB_AUTOMATICALLY
+  )
 
   if (!switchTabAutomatically) return
   const tab = await getTab({ tabId: activeInfo.tabId })
 
-  storage.set(storageKeys.TAB, tab)
+  setStorageValue1(storageKeys.TAB, tab)
 })
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, updatedTab) => {
   if (changeInfo.status !== 'complete') return
-  const storage = await getStorage()
-  const tab = storage.get(storageKeys.TAB)
+  const tab = await getStorageValue1(storageKeys.TAB)
 
-  if (tab.id === tabId) storage.set(storageKeys.TAB, updatedTab)
+  if (tab.id === tabId) setStorageValue1(storageKeys.TAB, updatedTab)
 })
 
 chrome.runtime.onInstalled.addListener(async () => {
-  const storage = await getStorage()
   const tab = await getCurrentTab()
 
-  storage.set(storageKeys.TAB, tab)
-  await ensureOffscreenIsActive()
+  await setStorageValue1(storageKeys.TAB, tab)
+  await notifyOffscreenQueueChanged()
 })
 
 chrome.storage.onChanged.addListener(async changes => {
-  const hasQueueChanges = storageKeys.QUEUE in changes
-  const storage = await getStorage()
-  const commandParser = getCommandParser(storage)
+  if (!(storageKeys.QUEUE in changes)) return
 
-  const isValidUpdate = storageInstance.handleStorageChanges(changes)
-  if (hasQueueChanges && isValidUpdate) await handleQueueChange(storage, commandParser)
-})
-
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  const { data } = request.data || {}
-  const handler = processHandlers[request.type]
-
-  if (!handler) return
-  const prepareHandler = async () => {
-    const storage = await getStorage()
-    const commandParser = getCommandParser(storage)
-    const isTermOpen = !!sidePanelPort
-
-    handler(
-      data => sendResponse({ status: 'ok', data }),
-      error => sendResponse({ status: 'error', error }),
-      data,
-      { sender, storage, commandParser, isTermOpen }
-    )
+  try {
+    await notifyOffscreenQueueChanged()
+  } catch (error) {
+    console.error('Unable to notify the offscreen queue scheduler.', error)
   }
-
-  prepareHandler()
-
-  return true
 })
+
+chrome.runtime.onMessage.addListener(backgroundHandler)
 
 chrome.runtime.onConnect.addListener(port => {
   if (port.name !== 'sidepanel') return
@@ -147,6 +111,19 @@ chrome.runtime.onConnect.addListener(port => {
 
   port.onDisconnect.addListener(() => {
     sidePanelPort = null
+    notifyOffscreenQueueChanged().catch(error => {
+      console.error('Unable to notify the offscreen queue scheduler.', error)
+    })
+  })
+
+  notifyOffscreenQueueChanged().catch(error => {
+    console.error('Unable to notify the offscreen queue scheduler.', error)
+  })
+})
+
+chrome.runtime.onStartup.addListener(() => {
+  notifyOffscreenQueueChanged().catch(error => {
+    console.error('Unable to restart the offscreen queue scheduler.', error)
   })
 })
 
@@ -158,27 +135,39 @@ chrome.runtime.onInstalled.addListener(async details => {
   const was093 = details.previousVersion === '0.9.3'
 
   if (was090) {
-    const storage = await getStorage()
-    const config = storage.get(storageKeys.CONFIG)
-    const banners = storage.get(storageKeys.BANNERS)
+    const [config, banners] = await Promise.all([
+      getStorageValue1(storageKeys.CONFIG),
+      getStorageValue1(storageKeys.BANNERS)
+    ])
+    const updatedBanners = banners
+      .filter(banner => banner.id !== 'terminal-context-outdated')
+      .concat({
+        message: 'Invalid terminal context line were cleared.',
+        type: bannerTypes.INFO,
+        id: 'terminal-context-outdated'
+      })
+      .slice(-3)
 
-    config.change(configInputIds.CONTEXT, DEFAULT_CONTEXT)
-    banners.addOrUpdate({
-      message: `Invalid terminal context line were cleared.`,
-      type: bannerTypes.INFO,
-      id: 'terminal-context-outdated'
+    await setStorageValue1(storageKeys.CONFIG, {
+      ...config,
+      [configInputIds.CONTEXT]: DEFAULT_CONTEXT
     })
+    await setStorageValue1(storageKeys.BANNERS, updatedBanners)
   }
 
   if (was093 || was092 || was091 || was090) {
-    const storage = await getStorage()
-    const banners = storage.get(storageKeys.BANNERS)
+    await setStorageValue1(storageKeys.EVENTS, [])
 
-    storage.set(storageKeys.EVENTS, [])
-    banners.addOrUpdate({
-      message: `Invalid tab events were cleared.`,
-      type: bannerTypes.INFO,
-      id: 'tab-events-outdated'
-    })
+    const banners = await getStorageValue1(storageKeys.BANNERS)
+    const updatedBanners = banners
+      .filter(banner => banner.id !== 'tab-events-outdated')
+      .concat({
+        message: 'Invalid tab events were cleared.',
+        type: bannerTypes.INFO,
+        id: 'tab-events-outdated'
+      })
+      .slice(-3)
+
+    await setStorageValue1(storageKeys.BANNERS, updatedBanners)
   }
 })

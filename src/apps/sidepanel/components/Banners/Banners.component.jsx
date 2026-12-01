@@ -12,7 +12,7 @@ import {
 import { banners__banner, banners__container } from './Banners.module.scss'
 
 export const Banners = ({ statusIndicator }) => {
-  const [banners] = useStorage({ key: storageKeys.BANNERS })
+  const banners = useStorage({ key: storageKeys.BANNERS })
 
   useEffect(
     function removeBanners() {

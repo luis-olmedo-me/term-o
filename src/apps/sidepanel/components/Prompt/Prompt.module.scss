@@ -1,11 +1,14 @@
+@use '@styles/animations.module' as *;
+
 .prompt {
   position: relative;
   z-index: 1;
   transition: box-shadow 0.2s ease-in-out;
   cursor: text;
-  box-shadow: 0 calc($space-550 * -1) $space-400 calc($space-400 * -1) $colors-background;
+  border-top: $space-50 solid with-opacity($colors-brightBlack, 0.2);
   background-color: transparent;
-  padding: $space-200 $space-400 $space-200 $space-400;
+  background-color: $colors-background;
+  padding: $space-200 $space-400 0.5em $space-400;
   color: $colors-foreground;
   word-break: break-all;
 }
@@ -29,10 +32,19 @@
   line-height: $lineHeight-100;
 }
 
+.prompt__mark_logo {
+  display: inline-block;
+
+  &___mod_loading {
+    animation: breathe 1.5s linear infinite;
+  }
+}
+
 .prompt__input_line {
   display: flex;
+  align-items: center;
   gap: $space-200;
-  margin-top: $space-100;
+  margin-top: 0.5em;
   color: $colors-foreground;
 }
 

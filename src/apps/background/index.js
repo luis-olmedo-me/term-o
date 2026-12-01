@@ -1,37 +1,30 @@
 import commandBases from '@src/commands'
 import CommandParser from '@src/libs/command-parser/manual'
-import Storage from '@src/libs/storage/manual'
 
 import { getStorageValue1, setStorageValue1 } from '@src/browser-api/storage.api'
 import { getCurrentTab, getTab } from '@src/browser-api/tabs.api'
 import { bannerTypes } from '@src/constants/banners.constants'
 import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
+import { convertAddonsToCommands } from '@src/helpers/addons.helpers'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { setUpHandlers } from '@src/helpers/process.helpers'
 import processManager from '@src/libs/process-manager'
 import processHandlers from './process-handlers'
 import { executeNextQueuedCommand } from './queue.runner'
 
-let storageInstance
 let commandParserInstance
 let sidePanelPort = null
 
-const getStorage = async () => {
-  if (!storageInstance) storageInstance = new Storage().handleStorageChangesManually()
-  if (!storageInstance.initiated) await storageInstance.init()
-
-  return storageInstance
-}
-
-const getCommandParser = storage => {
+const getCommandParser = async () => {
   if (!commandParserInstance) commandParserInstance = new CommandParser(commandBases)
 
-  const aliases = storage.get(storageKeys.ALIASES)
-  const addons = storage.get(storageKeys.ADDONS)
+  const [aliases, addons] = await Promise.all([
+    getStorageValue1(storageKeys.ALIASES),
+    getStorageValue1(storageKeys.ADDONS)
+  ])
 
-  const addonNames = addons.values.map(addon => addon.name)
-  const externalBases = addons.asCommands(addonNames)
+  const externalBases = convertAddonsToCommands(addons)
 
   commandParserInstance.setAliases(aliases)
   commandParserInstance.setExternalBases(externalBases)
@@ -40,12 +33,9 @@ const getCommandParser = storage => {
 }
 
 const backgroundHandler = setUpHandlers(processHandlers, async (_request, sender) => {
-  const storage = await getStorage()
-
   return {
     sender,
-    storage,
-    commandParser: getCommandParser(storage),
+    commandParser: await getCommandParser(),
     isTermOpen: !!sidePanelPort
   }
 })
@@ -99,14 +89,11 @@ chrome.runtime.onInstalled.addListener(async () => {
 
 chrome.storage.onChanged.addListener(async changes => {
   const hasQueueChanges = storageKeys.QUEUE in changes
-  const storage = await getStorage()
-  const commandParser = getCommandParser(storage)
 
-  const isValidUpdate = storageInstance.handleStorageChanges(changes)
+  if (hasQueueChanges) {
+    const commandParser = await getCommandParser()
 
-  if (hasQueueChanges && isValidUpdate) {
     await executeNextQueuedCommand({
-      storage,
       commandParser,
       isTermOpen: !!sidePanelPort,
       runCommandInOffscreen
@@ -133,27 +120,39 @@ chrome.runtime.onInstalled.addListener(async details => {
   const was093 = details.previousVersion === '0.9.3'
 
   if (was090) {
-    const storage = await getStorage()
-    const config = storage.get(storageKeys.CONFIG)
-    const banners = storage.get(storageKeys.BANNERS)
+    const [config, banners] = await Promise.all([
+      getStorageValue1(storageKeys.CONFIG),
+      getStorageValue1(storageKeys.BANNERS)
+    ])
+    const updatedBanners = banners
+      .filter(banner => banner.id !== 'terminal-context-outdated')
+      .concat({
+        message: 'Invalid terminal context line were cleared.',
+        type: bannerTypes.INFO,
+        id: 'terminal-context-outdated'
+      })
+      .slice(-3)
 
-    config.change(configInputIds.CONTEXT, DEFAULT_CONTEXT)
-    banners.addOrUpdate({
-      message: `Invalid terminal context line were cleared.`,
-      type: bannerTypes.INFO,
-      id: 'terminal-context-outdated'
+    await setStorageValue1(storageKeys.CONFIG, {
+      ...config,
+      [configInputIds.CONTEXT]: DEFAULT_CONTEXT
     })
+    await setStorageValue1(storageKeys.BANNERS, updatedBanners)
   }
 
   if (was093 || was092 || was091 || was090) {
-    const storage = await getStorage()
-    const banners = storage.get(storageKeys.BANNERS)
+    await setStorageValue1(storageKeys.EVENTS, [])
 
-    storage.set(storageKeys.EVENTS, [])
-    banners.addOrUpdate({
-      message: `Invalid tab events were cleared.`,
-      type: bannerTypes.INFO,
-      id: 'tab-events-outdated'
-    })
+    const banners = await getStorageValue1(storageKeys.BANNERS)
+    const updatedBanners = banners
+      .filter(banner => banner.id !== 'tab-events-outdated')
+      .concat({
+        message: 'Invalid tab events were cleared.',
+        type: bannerTypes.INFO,
+        id: 'tab-events-outdated'
+      })
+      .slice(-3)
+
+    await setStorageValue1(storageKeys.BANNERS, updatedBanners)
   }
 })

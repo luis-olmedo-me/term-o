@@ -186,6 +186,54 @@ class ProcessManager {
     })
   }
 
+  getQueue() {
+    return createWorkerProcessRequest({
+      type: processNames.GET_QUEUE,
+      defaultResponse: [],
+      data: null
+    })
+  }
+
+  addQueueItem({ line, origin, tab, event = null }) {
+    return createWorkerProcessRequest({
+      type: processNames.ADD_QUEUE_ITEM,
+      defaultResponse: null,
+      data: { line, origin, tab, event }
+    })
+  }
+
+  claimNextQueueItem() {
+    return createWorkerProcessRequest({
+      type: processNames.CLAIM_NEXT_QUEUE_ITEM,
+      defaultResponse: null,
+      data: null
+    })
+  }
+
+  updateQueueItem({ queueId, value }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_QUEUE_ITEM,
+      defaultResponse: null,
+      data: { queueId, value }
+    })
+  }
+
+  deleteQueueItem({ queueId }) {
+    return createWorkerProcessRequest({
+      type: processNames.DELETE_QUEUE_ITEM,
+      defaultResponse: null,
+      data: { queueId }
+    })
+  }
+
+  clearQueue() {
+    return createWorkerProcessRequest({
+      type: processNames.CLEAR_QUEUE,
+      defaultResponse: [],
+      data: null
+    })
+  }
+
   runCommandInOffscreen({ commandId, line, origin, tab, context, isTermOpen, event }) {
     return createWorkerProcessRequest({
       type: processNames.RUN_COMMAND,

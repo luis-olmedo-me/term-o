@@ -158,9 +158,7 @@ export class StorageQueue extends StorageSimple {
 
   getIsExecuting() {
     const queue = this.$latest().value
-    const hasItemInProgress = queue.some(
-      ({ status }) => status === queueStatuses.IN_PROGRESS
-    )
+    const hasItemInProgress = queue.some(({ status }) => status === queueStatuses.IN_PROGRESS)
 
     return hasItemInProgress
   }

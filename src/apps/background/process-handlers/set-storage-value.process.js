@@ -1,6 +1,7 @@
+import { setStorageValue1 } from '@src/browser-api/storage.api'
 import { storageKeys, storageValues } from '@src/constants/storage.constants'
 
-export default async (resolve, reject, data, { storage }) => {
+export default async (resolve, reject, data) => {
   const key = data?.key
   const hasValue = Object.prototype.hasOwnProperty.call(data || {}, 'value')
   const isRegisteredKey = storageValues.some(storageValue => storageValue.key === key)
@@ -16,8 +17,8 @@ export default async (resolve, reject, data, { storage }) => {
   }
 
   try {
-    await storage.set(key, data.value)
-    resolve(storage.getInstance(key).$latest().value)
+    await setStorageValue1(key, data.value)
+    resolve(data.value)
   } catch (error) {
     reject(error instanceof Error ? error.message : String(error))
   }

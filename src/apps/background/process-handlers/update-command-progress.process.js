@@ -1,4 +1,4 @@
-import { updateInQueue } from '@src/helpers/queue.helpers'
+import { updateQueueItemInStorage } from '@src/helpers/queue.helpers'
 
 export default async (resolve, reject, data, { sender }) => {
   const { commandId, command } = data
@@ -15,7 +15,7 @@ export default async (resolve, reject, data, { sender }) => {
     return
   }
 
-  updateInQueue(commandId, { command })
+  await updateQueueItemInStorage(commandId, { command })
 
   resolve(null)
 }

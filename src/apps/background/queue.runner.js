@@ -1,24 +1,22 @@
-import { setStorageValue1 } from '@src/browser-api/storage.api'
+import { getStorageValue1, setStorageValue1 } from '@src/browser-api/storage.api'
 import { commandStatuses } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
 import { queueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
+import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createContext } from '@src/helpers/contexts.helpers'
-import { updateInQueue } from '@src/helpers/queue.helpers'
+import { claimNextQueueItemInStorage, updateQueueItemInStorage } from '@src/helpers/queue.helpers'
 
 export const executeNextQueuedCommand = async ({
-  storage,
   commandParser,
   isTermOpen,
   runCommandInOffscreen
 }) => {
-  const queue = storage.get(storageKeys.QUEUE)
-  const queueItem = queue.next()
+  const queueItem = await claimNextQueueItemInStorage()
+  if (!queueItem) return
 
-  if (queue.isExecuting || !queueItem) return
-
-  const originalTab = storage.get(storageKeys.TAB)
-  const config = storage.get(storageKeys.CONFIG)
+  const originalTab = await getStorageValue1(storageKeys.TAB)
+  const config = await getStorageValue1(storageKeys.CONFIG)
 
   const id = queueItem.id
   const tab = queueItem.tab || originalTab
@@ -27,18 +25,18 @@ export const executeNextQueuedCommand = async ({
 
   if (queueItem.tab) setStorageValue1(storageKeys.TAB, queueItem.tab)
 
-  const contextInputValue = config.getValueById(configInputIds.CONTEXT)
+  const contextInputValue = getConfigValueByInputId(config, configInputIds.CONTEXT)
   const context = createContext(contextInputValue, tab)
   const commandList = commandParser.read(queueItem.line)
 
   if (event) commandList.preloadParams(event.params)
-  commandList.share({ storage, isTermOpen, context, origin, event, commandList })
-  await updateInQueue(id, { command: commandList.toJSON({ flat: true }) })
+  commandList.share({ isTermOpen, context, origin, event, commandList })
+  await updateQueueItemInStorage(id, { command: commandList.toJSON({ flat: true }) })
 
   try {
     const result = await runCommandInOffscreen({
       commandId: id,
-      line: commandParser._solveAliases(queueItem.line),
+      line: queueItem.line,
       origin,
       tab: tab || {},
       context,
@@ -46,20 +44,18 @@ export const executeNextQueuedCommand = async ({
       event
     })
 
-    await updateInQueue(id, {
+    await updateQueueItemInStorage(id, {
       command: result,
-      status:
-        result.status === commandStatuses.ERROR
-          ? queueStatuses.FAILED
-          : queueStatuses.DONE
+      status: result.status === commandStatuses.ERROR ? queueStatuses.FAILED : queueStatuses.DONE
     })
   } catch (error) {
     const command = commandList._nodes.find(node => !node.finished)
-    const message = error instanceof Error ? error.message : String(error || 'Unknown offscreen error.')
+    const message =
+      error instanceof Error ? error.message : String(error || 'Unknown offscreen error.')
 
     if (command) command.throw(message)
 
-    await updateInQueue(id, {
+    await updateQueueItemInStorage(id, {
       command: commandList.toJSON({ flat: true }),
       status: queueStatuses.INTERRUPTED
     })

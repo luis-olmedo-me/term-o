@@ -1,63 +1,20 @@
-import commandBases from '@src/commands'
-import CommandParser from '@src/libs/command-parser/manual'
+import processManager from '@src/libs/process-manager'
 
 import { getStorageValue1, setStorageValue1 } from '@src/browser-api/storage.api'
 import { getCurrentTab, getTab } from '@src/browser-api/tabs.api'
 import { bannerTypes } from '@src/constants/banners.constants'
 import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
-import { convertAddonsToCommands } from '@src/helpers/addons.helpers'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { setUpHandlers } from '@src/helpers/process.helpers'
-import processManager from '@src/libs/process-manager'
+import { ensureOffscreenIsActive } from './offscreen.helpers'
 import processHandlers from './process-handlers'
 
-let commandParserInstance
 let sidePanelPort = null
-let offscreenCreation
-
-const getCommandParser = async () => {
-  if (!commandParserInstance) commandParserInstance = new CommandParser(commandBases)
-
-  const [aliases, addons] = await Promise.all([
-    getStorageValue1(storageKeys.ALIASES),
-    getStorageValue1(storageKeys.ADDONS)
-  ])
-
-  const externalBases = convertAddonsToCommands(addons)
-
-  commandParserInstance.setAliases(aliases)
-  commandParserInstance.setExternalBases(externalBases)
-
-  return commandParserInstance
-}
 
 const backgroundHandler = setUpHandlers(processHandlers, async (_request, sender) => {
-  return {
-    sender,
-    commandParser: await getCommandParser(),
-    isTermOpen: !!sidePanelPort
-  }
+  return { sender }
 })
-
-const ensureOffscreenIsActive = async () => {
-  const exists = await chrome.offscreen.hasDocument()
-
-  if (exists) return
-  if (offscreenCreation) return offscreenCreation
-
-  offscreenCreation = chrome.offscreen.createDocument({
-    url: 'offscreen.html',
-    reasons: ['IFRAME_SCRIPTING'],
-    justification: 'Secure execution of dynamic code inside a sandboxed iframe.'
-  })
-
-  try {
-    await offscreenCreation
-  } finally {
-    offscreenCreation = null
-  }
-}
 
 const notifyOffscreenQueueChanged = async () => {
   await ensureOffscreenIsActive()

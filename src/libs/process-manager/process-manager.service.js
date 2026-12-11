@@ -178,14 +178,6 @@ class ProcessManager {
     })
   }
 
-  executeCommand({ line, origin }) {
-    return createWorkerProcessRequest({
-      type: processNames.EXECUTE_COMMAND,
-      defaultResponse: null,
-      data: { line, origin }
-    })
-  }
-
   getQueue() {
     return createWorkerProcessRequest({
       type: processNames.GET_QUEUE,

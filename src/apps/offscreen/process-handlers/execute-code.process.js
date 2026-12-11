@@ -1,5 +1,4 @@
-import processManager from '@src/libs/process-manager'
-
+import { executeNestedCommand } from '@offscreen/helpers/command-execution.helpers'
 import { commandStatuses, origins } from '@src/constants/command.constants'
 import { sandboxEvents } from '@src/constants/sandbox.constants'
 import { buildArgsFromProps } from '@src/helpers/arguments.helpers'
@@ -21,7 +20,7 @@ export default async (resolve, reject, data) => {
 
     switch (type) {
       case sandboxEvents.COMMAND: {
-        const { logs, status } = await processManager.executeCommand({
+        const { logs, status } = await executeNestedCommand({
           line: buildArgsFromProps(data.props, data.name).join(' '),
           origin: origins.ADDON
         })

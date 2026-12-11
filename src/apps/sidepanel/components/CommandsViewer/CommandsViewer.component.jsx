@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 
+import Button, { buttonVariants } from '@src/components/Button'
+import { buttonSizes } from '@src/components/Button/Button.constants'
 import ColoredText from '@src/components/ColoredText'
 import useStorage from '@src/hooks/useStorage'
 import Chevron from '@src/icons/Chevron.icon'
+import Restart from '@src/icons/Restart.icon'
 
 import { commandStatuses, origins } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
 import { iconSizes } from '@src/constants/icon.constants'
+import { retryableQueueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { fillTemplate } from '@src/helpers/string.helpers'
 import { global__scrollable } from '@styles/global.module.scss'
@@ -33,10 +37,11 @@ import {
   viewer__command_wrapper___mod_separated,
   viewer__line,
   viewer__line___mod_truncated,
+  viewer__retry,
   viewer__static_line
 } from './CommandsViewer.module.scss'
 
-export const CommandsViewer = ({ commands }) => {
+export const CommandsViewer = ({ commands, onRetry }) => {
   const wrapper = useRef(null)
 
   const [expandedIds, setExpandedIds] = useState([])
@@ -107,6 +112,7 @@ export const CommandsViewer = ({ commands }) => {
           const isAuto = command.origin === origins.AUTO
           const isEvent = command.event !== null
           const isExpanded = !isAuto || expandedIds.includes(command.id)
+          const canRetry = retryableQueueStatuses.includes(command.queueStatus)
 
           return (
             <div
@@ -149,6 +155,17 @@ export const CommandsViewer = ({ commands }) => {
 
                 {isExpanded && (
                   <p onMouseUp={handleLineMouseUp} className={viewer__line}>
+                    {canRetry && (
+                      <Button
+                        Icon={Restart}
+                        onClick={() => onRetry(command.queueItemId)}
+                        variant={buttonVariants.OUTLINED}
+                        size={buttonSizes.SMALL}
+                        iconSize={iconSizes.XS}
+                        className={viewer__retry}
+                      />
+                    )}
+
                     <ColoredText value={command.context} />
                   </p>
                 )}
@@ -194,5 +211,6 @@ export const CommandsViewer = ({ commands }) => {
 }
 
 CommandsViewer.propTypes = {
-  commands: Array
+  commands: Array,
+  onRetry: Function
 }

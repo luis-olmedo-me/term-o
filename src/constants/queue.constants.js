@@ -16,6 +16,12 @@ export const terminalQueueStatuses = [
   queueStatuses.INTERRUPTED
 ]
 
+export const retryableQueueStatuses = [
+  queueStatuses.FAILED,
+  queueStatuses.CANCELLED,
+  queueStatuses.INTERRUPTED
+]
+
 export const visibleStatuses = [
   queueStatuses.PENDING,
   queueStatuses.IN_PROGRESS,

@@ -6,7 +6,9 @@ import Prompt from '@sidepanel/components/Prompt'
 import Button, { buttonVariants } from '@src/components/Button'
 import useStorage from '@src/hooks/useStorage'
 import Adjust from '@src/icons/Adjust.icon'
-import Reload from '@src/icons/Reload.icon'
+import Close from '@src/icons/Close.icon'
+import Stop from '@src/icons/Stop.icon'
+import processManager from '@src/libs/process-manager'
 
 import { switchOrCreateTab } from '@src/browser-api/tabs.api'
 import { buttonSizes } from '@src/components/Button/Button.constants'
@@ -42,10 +44,34 @@ export const Terminal = () => {
     window.addEventListener('keydown', focusOnPrompt)
   }
 
-  const handleEnter = value => {
-    queue.add(value, origins.MANUAL)
+  const handleEnter = async value => {
+    try {
+      await processManager.addQueueItem({ line: value, origin: origins.MANUAL })
+    } catch (error) {
+      console.error('Unable to add command to the queue.', error)
+    }
 
     focusOnPrompt()
+  }
+
+  const handleRetry = async queueId => {
+    try {
+      const wasRetried = await processManager.retryQueueItem({ queueId })
+
+      if (!wasRetried) console.warn(`Queue item "${queueId}" is no longer retryable.`)
+    } catch (error) {
+      console.error(`Unable to retry queue item "${queueId}".`, error)
+    }
+  }
+
+  const handleCancelCurrent = async () => {
+    try {
+      const wasCancelled = await processManager.cancelCurrentQueueItem()
+
+      if (!wasCancelled) console.warn('There is no command currently executing.')
+    } catch (error) {
+      console.error('Unable to cancel the current command.', error)
+    }
   }
 
   const context = createContext(rawContext, tab)
@@ -72,8 +98,19 @@ export const Terminal = () => {
       <Banners statusIndicator={statusIndicator} />
 
       <header className={terminal__header}>
+        {queue.isExecuting && (
+          <Button
+            Icon={Stop}
+            onClick={handleCancelCurrent}
+            variant={buttonVariants.GHOST}
+            size={buttonSizes.NORMAL}
+            iconSize={iconSizes.XS}
+            className={terminal__header_buttons}
+          />
+        )}
+
         <Button
-          Icon={Reload}
+          Icon={Close}
           onClick={handleRefreshClick}
           variant={buttonVariants.GHOST}
           size={buttonSizes.NORMAL}
@@ -91,7 +128,7 @@ export const Terminal = () => {
         />
       </header>
 
-      <CommandsViewer commands={queue.value} />
+      <CommandsViewer commands={queue.value} onRetry={handleRetry} />
 
       <Prompt
         inputRef={inputRef}

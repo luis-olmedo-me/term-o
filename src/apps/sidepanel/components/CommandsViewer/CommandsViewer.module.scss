@@ -166,6 +166,13 @@
   }
 }
 
+.viewer__retry {
+  display: inline-flex;
+  vertical-align: sub;
+  margin-right: 5px;
+  width: fit-content;
+}
+
 .command__button {
   display: inline-block;
   align-items: center;

@@ -6,8 +6,17 @@ import { storageKeys } from '@src/constants/storage.constants'
 import { createUUIDv4 } from '@src/helpers/utils.helpers'
 import { getConfigValueByInputId } from './config.helpers'
 
-export const updateQueueValueIn = (queue, queueId, command) => {
-  return queue.map(value => (value.id === queueId ? { ...value, command } : value))
+let queueMutationTail = Promise.resolve()
+
+const runQueueMutation = mutation => {
+  const result = queueMutationTail.then(mutation, mutation)
+
+  queueMutationTail = result.then(
+    () => undefined,
+    () => undefined
+  )
+
+  return result
 }
 
 export const limitQueueByConfig = (queue, maxCount) => {
@@ -60,67 +69,58 @@ export const limitQueueByConfig = (queue, maxCount) => {
 }
 
 export const addQueueItemToStorage = async ({ line, origin, tab, event = null }) => {
-  const queue = await getStorageValue1(storageKeys.QUEUE)
-  const item = {
-    id: createUUIDv4(),
-    line,
-    origin,
-    tab,
-    event,
-    status: queueStatuses.PENDING,
-    command: null
-  }
+  return runQueueMutation(async () => {
+    const queue = await getStorageValue1(storageKeys.QUEUE)
+    const item = {
+      id: createUUIDv4(),
+      line,
+      origin,
+      tab,
+      event,
+      status: queueStatuses.PENDING,
+      command: null
+    }
 
-  await setStorageValue1(storageKeys.QUEUE, queue.concat(item))
-  return item
-}
-
-export const claimNextQueueItemInStorage = async () => {
-  const queue = await getStorageValue1(storageKeys.QUEUE)
-  const isExecuting = queue.some(item => item.status === queueStatuses.IN_PROGRESS)
-
-  if (isExecuting) return null
-
-  const nextItem = queue.find(item => item.status === queueStatuses.PENDING)
-  if (!nextItem) return null
-
-  const updatedQueue = queue.map(item =>
-    item.id === nextItem.id ? { ...item, status: queueStatuses.IN_PROGRESS } : item
-  )
-
-  await setStorageValue1(storageKeys.QUEUE, updatedQueue)
-  return updatedQueue.find(item => item.id === nextItem.id)
+    await setStorageValue1(storageKeys.QUEUE, queue.concat(item))
+    return item
+  })
 }
 
 export const updateQueueItemInStorage = async (queueId, value) => {
-  const [queue, config] = await Promise.all([
-    getStorageValue1(storageKeys.QUEUE),
-    getStorageValue1(storageKeys.CONFIG)
-  ])
-  const maxLinesPerCommand = getConfigValueByInputId(config, configInputIds.MAX_LINES_PER_COMMAND)
-  const updatedQueue = queue.map(item => (item.id === queueId ? { ...item, ...value } : item))
-  const [limitedQueue] = limitQueueByConfig(updatedQueue, maxLinesPerCommand)
+  return runQueueMutation(async () => {
+    const [queue, config] = await Promise.all([
+      getStorageValue1(storageKeys.QUEUE),
+      getStorageValue1(storageKeys.CONFIG)
+    ])
+    const maxLinesPerCommand = getConfigValueByInputId(config, configInputIds.MAX_LINES_PER_COMMAND)
+    const updatedQueue = queue.map(item => (item.id === queueId ? { ...item, ...value } : item))
+    const [limitedQueue] = limitQueueByConfig(updatedQueue, maxLinesPerCommand)
 
-  await setStorageValue1(storageKeys.QUEUE, limitedQueue)
+    await setStorageValue1(storageKeys.QUEUE, limitedQueue)
 
-  return limitedQueue.find(item => item.id === queueId) || null
+    return limitedQueue.find(item => item.id === queueId) || null
+  })
 }
 
 export const deleteQueueItemFromStorage = async queueId => {
-  const queue = await getStorageValue1(storageKeys.QUEUE)
+  return runQueueMutation(async () => {
+    const queue = await getStorageValue1(storageKeys.QUEUE)
 
-  await setStorageValue1(
-    storageKeys.QUEUE,
-    queue.filter(item => item.id !== queueId)
-  )
+    await setStorageValue1(
+      storageKeys.QUEUE,
+      queue.filter(item => item.id !== queueId)
+    )
 
-  return true
+    return true
+  })
 }
 
 export const clearQueueInStorage = async () => {
-  const queue = await getStorageValue1(storageKeys.QUEUE)
-  const remainingQueue = queue.filter(item => !terminalQueueStatuses.includes(item.status))
+  return runQueueMutation(async () => {
+    const queue = await getStorageValue1(storageKeys.QUEUE)
+    const remainingQueue = queue.filter(item => !terminalQueueStatuses.includes(item.status))
 
-  await setStorageValue1(storageKeys.QUEUE, remainingQueue)
-  return remainingQueue
+    await setStorageValue1(storageKeys.QUEUE, remainingQueue)
+    return remainingQueue
+  })
 }

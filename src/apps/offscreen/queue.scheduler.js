@@ -3,7 +3,7 @@ import processManager from '@src/libs/process-manager'
 
 import { commandStatuses } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
-import { queueStatuses } from '@src/constants/queue.constants'
+import { queueStatuses, retryableQueueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { convertAddonsToCommands } from '@src/helpers/addons.helpers'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
@@ -13,9 +13,19 @@ import { debounce } from '@src/helpers/utils.helpers'
 let isDraining = false
 let hasPendingSignal = false
 let isTermOpen = false
+let hasRecoveredQueue = false
+let activeQueueItemId = null
+let activeQueueAbortController = null
+
+class QueueCommandExecutionError extends Error {
+  constructor(error) {
+    super(error instanceof Error ? error.message : String(error), { cause: error })
+    this.name = 'QueueCommandExecutionError'
+  }
+}
 
 export const executeQueueCommand = async data => {
-  const { commandId, line, context, isTermOpen, origin, event } = data
+  const { commandId, line, context, isTermOpen, origin, event, signal } = data
 
   const [aliases, addons] = await Promise.all([
     processManager.getStorageValue({ key: storageKeys.ALIASES }),
@@ -66,7 +76,9 @@ export const executeQueueCommand = async data => {
   commandList.addEventListener('update', onUpdate)
 
   try {
-    await commandList.execute()
+    await commandList.execute({ signal })
+  } catch (error) {
+    throw new QueueCommandExecutionError(error)
   } finally {
     clearTimeout(sendProgressTimeoutId)
     commandList.removeEventListener('update', onUpdate)
@@ -75,9 +87,44 @@ export const executeQueueCommand = async data => {
   return commandList.toJSON({ flat: true })
 }
 
+const recoverInterruptedQueueItems = async () => {
+  if (hasRecoveredQueue) return
+
+  const queue = await processManager.getQueue()
+  const inProgressItems = queue.filter(item => item.status === queueStatuses.IN_PROGRESS)
+
+  for (const item of inProgressItems) {
+    await processManager.updateQueueItem({
+      queueId: item.id,
+      value: { status: queueStatuses.INTERRUPTED }
+    })
+  }
+
+  hasRecoveredQueue = true
+}
+
+const claimNextQueueItem = async () => {
+  const queue = await processManager.getQueue()
+
+  if (queue.some(item => item.status === queueStatuses.IN_PROGRESS)) return null
+
+  const nextItem = queue.find(item => item.status === queueStatuses.PENDING)
+  if (!nextItem) return null
+
+  const claimedItem = await processManager.updateQueueItem({
+    queueId: nextItem.id,
+    value: { status: queueStatuses.IN_PROGRESS }
+  })
+
+  return claimedItem ? { ...nextItem, status: queueStatuses.IN_PROGRESS } : null
+}
+
 const executeQueueItem = async queueItem => {
   let originalTab
   const termOpen = isTermOpen
+  const abortController = new AbortController()
+  activeQueueItemId = queueItem.id
+  activeQueueAbortController = abortController
 
   try {
     originalTab = await processManager.getStorageValue({ key: storageKeys.TAB })
@@ -97,28 +144,44 @@ const executeQueueItem = async queueItem => {
       tab: tab || {},
       context,
       isTermOpen: termOpen,
-      event: queueItem.event
+      event: queueItem.event,
+      signal: abortController.signal
     })
 
     await processManager.updateQueueItem({
       queueId: queueItem.id,
       value: {
         command: result,
-        status: result.status === commandStatuses.ERROR ? queueStatuses.FAILED : queueStatuses.DONE
+        status: abortController.signal.aborted
+          ? queueStatuses.CANCELLED
+          : result.status === commandStatuses.ERROR
+            ? queueStatuses.FAILED
+            : queueStatuses.DONE
       }
     })
   } catch (error) {
-    console.error(`Queue item "${queueItem.id}" was interrupted.`, error)
+    const status = abortController.signal.aborted
+      ? queueStatuses.CANCELLED
+      : error instanceof QueueCommandExecutionError
+        ? queueStatuses.FAILED
+        : queueStatuses.INTERRUPTED
+
+    console.error(`Queue item "${queueItem.id}" finished with status "${status}".`, error)
 
     try {
       await processManager.updateQueueItem({
         queueId: queueItem.id,
-        value: { status: queueStatuses.INTERRUPTED }
+        value: { status }
       })
     } catch (updateError) {
-      console.error(`Unable to mark queue item "${queueItem.id}" as interrupted.`, updateError)
+      console.error(`Unable to mark queue item "${queueItem.id}" as "${status}".`, updateError)
     }
   } finally {
+    if (activeQueueItemId === queueItem.id) {
+      activeQueueItemId = null
+      activeQueueAbortController = null
+    }
+
     if (queueItem.tab && typeof originalTab !== 'undefined') {
       try {
         await processManager.setStorageValue({ key: storageKeys.TAB, value: originalTab })
@@ -130,15 +193,41 @@ const executeQueueItem = async queueItem => {
 }
 
 const drainQueue = async () => {
+  await recoverInterruptedQueueItems()
+
   while (hasPendingSignal) {
     hasPendingSignal = false
-    let queueItem = await processManager.claimNextQueueItem()
+    let queueItem = await claimNextQueueItem()
 
     while (queueItem) {
       await executeQueueItem(queueItem)
-      queueItem = await processManager.claimNextQueueItem()
+      queueItem = await claimNextQueueItem()
     }
   }
+}
+
+export const cancelCurrentQueueItem = () => {
+  if (!activeQueueItemId || !activeQueueAbortController) return false
+
+  activeQueueAbortController.abort()
+  return true
+}
+
+export const retryQueueItem = async queueId => {
+  const queue = await processManager.getQueue()
+  const queueItem = queue.find(item => item.id === queueId)
+
+  if (!queueItem || !retryableQueueStatuses.includes(queueItem.status)) return false
+
+  const updatedItem = await processManager.updateQueueItem({
+    queueId,
+    value: { status: queueStatuses.PENDING, command: null }
+  })
+
+  if (!updatedItem) return false
+
+  notifyQueueChanged(isTermOpen)
+  return true
 }
 
 export const notifyQueueChanged = nextIsTermOpen => {

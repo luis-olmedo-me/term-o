@@ -40,11 +40,13 @@ export class CommandList extends EventListener {
     return this
   }
 
-  async execute() {
+  async execute({ signal } = {}) {
     const onUpdate = this._onUpdate.bind(this)
     const originalNodes = this._nodes
 
     for (let index = 0; index < originalNodes.length; index++) {
+      if (signal?.aborted) break
+
       const command = originalNodes[index]
       const previousCommand = originalNodes[index - 1]
 
@@ -56,13 +58,16 @@ export class CommandList extends EventListener {
       command.share(this._shared)
       command.addEventListener('update', onUpdate)
 
-      if (!hasPreviousCommand && hasArgsPending) throwParamsError(command)
-      else if (!hasPreviousParams && hasArgsPending) throwParamsError(command)
-      else if (hasArgsPending) await command.executePerLogs(previousCommand)
-      else await command.execute()
+      try {
+        if (!hasPreviousCommand && hasArgsPending) throwParamsError(command)
+        else if (!hasPreviousParams && hasArgsPending) throwParamsError(command)
+        else if (hasArgsPending) await command.executePerLogs(previousCommand, { signal })
+        else await command.execute()
+      } finally {
+        command.removeEventListener('update', onUpdate)
+      }
 
-      command.removeEventListener('update', onUpdate)
-      if (command.failed) break
+      if (signal?.aborted || command.failed) break
     }
 
     onUpdate()

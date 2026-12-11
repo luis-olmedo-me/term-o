@@ -210,11 +210,19 @@ class ProcessManager {
     })
   }
 
-  claimNextQueueItem() {
+  cancelCurrentQueueItem() {
     return createWorkerProcessRequest({
-      type: processNames.CLAIM_NEXT_QUEUE_ITEM,
-      defaultResponse: null,
+      type: processNames.CANCEL_CURRENT_QUEUE_ITEM,
+      defaultResponse: false,
       data: null
+    })
+  }
+
+  retryQueueItem({ queueId }) {
+    return createWorkerProcessRequest({
+      type: processNames.RETRY_QUEUE_ITEM,
+      defaultResponse: false,
+      data: { queueId }
     })
   }
 

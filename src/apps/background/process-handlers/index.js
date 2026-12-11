@@ -2,7 +2,6 @@ import dispatchTabEvent from './dispatch-tab-event.process'
 import deleteTabsHistory from './delete-tabs-history.process'
 import executeCommand from './execute-command.process'
 import addQueueItem from './add-queue-item.process'
-import claimNextQueueItem from './claim-next-queue-item.process'
 import clearQueue from './clear-queue.process'
 import deleteQueueItem from './delete-queue-item.process'
 import getEvents from './get-events.process'
@@ -29,7 +28,6 @@ import { processNames } from '@src/constants/process.constants'
 
 export default {
   [processNames.ADD_QUEUE_ITEM]: addQueueItem,
-  [processNames.CLAIM_NEXT_QUEUE_ITEM]: claimNextQueueItem,
   [processNames.CLEAR_QUEUE]: clearQueue,
   [processNames.DELETE_QUEUE_ITEM]: deleteQueueItem,
   [processNames.DISPATCH_TAB_EVENT]: dispatchTabEvent,

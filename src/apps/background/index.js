@@ -21,6 +21,11 @@ const notifyOffscreenQueueChanged = async () => {
   await processManager.queueChanged({ isTermOpen: !!sidePanelPort })
 }
 
+const updateOffscreenTermOpenState = async () => {
+  await ensureOffscreenIsActive()
+  await processManager.updateTermOpenState({ isTermOpen: !!sidePanelPort })
+}
+
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
 
 chrome.tabs.onActivated.addListener(async activeInfo => {
@@ -68,13 +73,13 @@ chrome.runtime.onConnect.addListener(port => {
 
   port.onDisconnect.addListener(() => {
     sidePanelPort = null
-    notifyOffscreenQueueChanged().catch(error => {
-      console.error('Unable to notify the offscreen queue scheduler.', error)
+    updateOffscreenTermOpenState().catch(error => {
+      console.error('Unable to update the offscreen terminal state.', error)
     })
   })
 
-  notifyOffscreenQueueChanged().catch(error => {
-    console.error('Unable to notify the offscreen queue scheduler.', error)
+  updateOffscreenTermOpenState().catch(error => {
+    console.error('Unable to update the offscreen terminal state.', error)
   })
 })
 

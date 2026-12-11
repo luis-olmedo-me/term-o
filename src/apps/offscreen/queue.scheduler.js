@@ -215,6 +215,10 @@ export const cancelCurrentQueueItem = () => {
 
 export const getIsTermOpen = () => isTermOpen
 
+export const updateTermOpenState = nextIsTermOpen => {
+  isTermOpen = Boolean(nextIsTermOpen)
+}
+
 export const retryQueueItem = async queueId => {
   const queue = await processManager.getQueue()
   const queueItem = queue.find(item => item.id === queueId)

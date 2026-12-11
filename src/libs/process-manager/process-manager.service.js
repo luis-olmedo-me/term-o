@@ -202,6 +202,14 @@ class ProcessManager {
     })
   }
 
+  updateTermOpenState({ isTermOpen }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_TERM_OPEN_STATE,
+      defaultResponse: null,
+      data: { isTermOpen }
+    })
+  }
+
   cancelCurrentQueueItem() {
     return createWorkerProcessRequest({
       type: processNames.CANCEL_CURRENT_QUEUE_ITEM,

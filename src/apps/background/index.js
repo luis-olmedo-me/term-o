@@ -17,7 +17,7 @@ const backgroundHandler = setUpHandlers(processHandlers, async (_request, sender
   return { sender }
 })
 
-const notifyOffscreenQueueChanged = queueRevision => {
+const notifyOffscreenQueueChanged = (queueRevision = {}) => {
   const notification = queueNotificationTail.then(async () => {
     await ensureOffscreenIsActive()
     await processManager.queueChanged({ queueRevision })

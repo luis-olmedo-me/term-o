@@ -1,5 +1,6 @@
 import processManager from '@src/libs/process-manager'
-import { ensureOffscreenIsActive } from '../offscreen.helpers'
+
+import { ensureOffscreenIsActive } from '@background/helpers/offscreen.helpers'
 
 export default async (resolve, reject, data, { sender }) => {
   if (sender.url !== chrome.runtime.getURL('offscreen.html')) {

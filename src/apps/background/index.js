@@ -6,7 +6,7 @@ import { configInputIds } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { setUpHandlers } from '@src/helpers/process.helpers'
-import { ensureOffscreenIsActive } from './offscreen.helpers'
+import { ensureOffscreenIsActive } from './helpers/offscreen.helpers'
 import processHandlers from './process-handlers'
 
 let queueNotificationTail = Promise.resolve()

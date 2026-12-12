@@ -23,7 +23,7 @@ export const setStorageValueRaw = (namespace, key, value, isJSON) => {
   return chrome.storage[namespace].set({ [key]: valueSet })
 }
 
-export const deleteStorageValue = (namespace, key) => {
+export const deleteStorageValueRaw = (namespace, key) => {
   return chrome.storage[namespace].remove([key])
 }
 

@@ -3,7 +3,7 @@ import CommandBase from '@src/templates/CommandBase'
 import StorageSimple from '@src/templates/StorageSimple'
 
 import {
-  deleteStorageValue,
+  deleteStorageValueRaw,
   getStorageValueRaw,
   setStorageValueRaw
 } from '@src/browser-api/storage.api'
@@ -33,7 +33,7 @@ export class StorageAddons extends StorageSimple {
     const newAddons = this.$latest().value.filter(addon => addon.name !== name)
 
     this.$storageService.set(storageKeys.ADDONS, newAddons)
-    deleteStorageValue(this.$namespace, `addon_${name}_handler`, false)
+    deleteStorageValueRaw(this.$namespace, `addon_${name}_handler`, false)
   }
 
   async get(name) {

@@ -10,26 +10,27 @@ import { setUpHandlers } from '@src/helpers/process.helpers'
 import { ensureOffscreenIsActive } from './offscreen.helpers'
 import processHandlers from './process-handlers'
 
-let sidePanelPort = null
 let queueNotificationTail = Promise.resolve()
 
 const backgroundHandler = setUpHandlers(processHandlers, async (_request, sender) => {
   return { sender }
 })
 
-const notifyOffscreenQueueChanged = (queueRevision = {}) => {
+const notifyOffscreenQueueChanged = queueRevision => {
+  const data = typeof queueRevision === 'undefined' ? {} : { queueRevision }
+
   const notification = queueNotificationTail.then(async () => {
     await ensureOffscreenIsActive()
-    await processManager.queueChanged({ queueRevision })
+    await processManager.queueChanged(data)
   })
 
   queueNotificationTail = notification.catch(() => undefined)
   return notification
 }
 
-const updateOffscreenTermOpenState = async () => {
+const signalOffscreenTermOpenState = async isTermOpen => {
   await ensureOffscreenIsActive()
-  await processManager.updateTermOpenState({ isTermOpen: !!sidePanelPort })
+  await processManager.updateTermOpenState({ isTermOpen })
 }
 
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
@@ -77,16 +78,14 @@ chrome.runtime.onMessage.addListener(backgroundHandler)
 
 chrome.runtime.onConnect.addListener(port => {
   if (port.name !== 'sidepanel') return
-  sidePanelPort = port
 
   port.onDisconnect.addListener(() => {
-    sidePanelPort = null
-    updateOffscreenTermOpenState().catch(error => {
+    signalOffscreenTermOpenState(false).catch(error => {
       console.error('Unable to update the offscreen terminal state.', error)
     })
   })
 
-  updateOffscreenTermOpenState().catch(error => {
+  signalOffscreenTermOpenState(true).catch(error => {
     console.error('Unable to update the offscreen terminal state.', error)
   })
 })

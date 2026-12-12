@@ -8,7 +8,7 @@ import { storageKeys } from '@src/constants/storage.constants'
 import { convertAddonsToCommands } from '@src/helpers/addons.helpers'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createContext } from '@src/helpers/contexts.helpers'
-import { debounce } from '@src/helpers/utils.helpers'
+import { createUUIDv4, debounce } from '@src/helpers/utils.helpers'
 
 let isDraining = false
 let hasPendingSignal = false
@@ -25,7 +25,7 @@ class QueueCommandExecutionError extends Error {
 }
 
 export const executeQueueCommand = async data => {
-  const { commandId, line, context, isTermOpen, origin, event, signal } = data
+  const { commandId, executionId, line, context, isTermOpen, origin, event, signal } = data
 
   const [aliases, addons] = await Promise.all([
     processManager.getStorageValue({ key: storageKeys.ALIASES }),
@@ -51,6 +51,7 @@ export const executeQueueCommand = async data => {
 
   await processManager.updateQueueItem({
     queueId: commandId,
+    executionId,
     value: { command: commandList.toJSON({ flat: true }) }
   })
 
@@ -60,6 +61,7 @@ export const executeQueueCommand = async data => {
     try {
       await processManager.updateCommandProgress({
         commandId,
+        executionId,
         command: updatedCommandList.toJSON({ flat: true })
       })
     } catch (error) {
@@ -96,6 +98,7 @@ const recoverInterruptedQueueItems = async () => {
   for (const item of inProgressItems) {
     await processManager.updateQueueItem({
       queueId: item.id,
+      executionId: item.executionId,
       value: { status: queueStatuses.INTERRUPTED }
     })
   }
@@ -111,12 +114,13 @@ const claimNextQueueItem = async () => {
   const nextItem = queue.find(item => item.status === queueStatuses.PENDING)
   if (!nextItem) return null
 
-  const claimedItem = await processManager.updateQueueItem({
+  const executionId = createUUIDv4()
+  const claimedItem = await processManager.claimQueueItem({
     queueId: nextItem.id,
-    value: { status: queueStatuses.IN_PROGRESS }
+    executionId
   })
 
-  return claimedItem ? { ...nextItem, status: queueStatuses.IN_PROGRESS } : null
+  return claimedItem
 }
 
 const executeQueueItem = async queueItem => {
@@ -145,11 +149,13 @@ const executeQueueItem = async queueItem => {
       context,
       isTermOpen: termOpen,
       event: queueItem.event,
+      executionId: queueItem.executionId,
       signal: abortController.signal
     })
 
     await processManager.updateQueueItem({
       queueId: queueItem.id,
+      executionId: queueItem.executionId,
       value: {
         command: result,
         status: abortController.signal.aborted
@@ -171,6 +177,7 @@ const executeQueueItem = async queueItem => {
     try {
       await processManager.updateQueueItem({
         queueId: queueItem.id,
+        executionId: queueItem.executionId,
         value: { status }
       })
     } catch (updateError) {
@@ -227,7 +234,11 @@ export const retryQueueItem = async queueId => {
 
   const updatedItem = await processManager.updateQueueItem({
     queueId,
-    value: { status: queueStatuses.PENDING, command: null }
+    value: {
+      status: queueStatuses.PENDING,
+      executionId: null,
+      command: null
+    }
   })
 
   if (!updatedItem) return false

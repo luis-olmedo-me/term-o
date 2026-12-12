@@ -186,6 +186,14 @@ class ProcessManager {
     })
   }
 
+  claimQueueItem({ queueId, executionId }) {
+    return createWorkerProcessRequest({
+      type: processNames.CLAIM_QUEUE_ITEM,
+      defaultResponse: null,
+      data: { queueId, executionId }
+    })
+  }
+
   addQueueItem({ line, origin, tab, event = null }) {
     return createWorkerProcessRequest({
       type: processNames.ADD_QUEUE_ITEM,
@@ -226,11 +234,15 @@ class ProcessManager {
     })
   }
 
-  updateQueueItem({ queueId, value }) {
+  updateQueueItem({ queueId, executionId, value }) {
+    const data = executionId
+      ? { queueId, executionId, value }
+      : { queueId, value }
+
     return createWorkerProcessRequest({
       type: processNames.UPDATE_QUEUE_ITEM,
       defaultResponse: null,
-      data: { queueId, value }
+      data
     })
   }
 
@@ -258,11 +270,15 @@ class ProcessManager {
     })
   }
 
-  updateCommandProgress({ commandId, command }) {
+  updateCommandProgress({ commandId, executionId, command }) {
+    const data = executionId
+      ? { commandId, executionId, command }
+      : { commandId, command }
+
     return createWorkerProcessRequest({
       type: processNames.UPDATE_COMMAND_PROGRESS,
       defaultResponse: null,
-      data: { commandId, command }
+      data
     })
   }
 

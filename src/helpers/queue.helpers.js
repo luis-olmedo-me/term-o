@@ -78,6 +78,7 @@ export const addQueueItemToStorage = async ({ line, origin, tab, event = null })
       tab,
       event,
       status: queueStatuses.PENDING,
+      executionId: null,
       command: null
     }
 
@@ -86,13 +87,48 @@ export const addQueueItemToStorage = async ({ line, origin, tab, event = null })
   })
 }
 
-export const updateQueueItemInStorage = async (queueId, value) => {
+export const claimQueueItemInStorage = async (queueId, executionId) => {
+  return runQueueMutation(async () => {
+    const queue = await getStorageValue1(storageKeys.QUEUE)
+    const isExecuting = queue.some(item => item.status === queueStatuses.IN_PROGRESS)
+
+    if (isExecuting) return null
+
+    const nextItem = queue.find(
+      item => item.id === queueId && item.status === queueStatuses.PENDING
+    )
+    if (!nextItem) return null
+
+    const claimedItem = {
+      ...nextItem,
+      status: queueStatuses.IN_PROGRESS,
+      executionId
+    }
+    const updatedQueue = queue.map(item => (item.id === queueId ? claimedItem : item))
+
+    await setStorageValue1(storageKeys.QUEUE, updatedQueue)
+    return claimedItem
+  })
+}
+
+export const updateQueueItemInStorage = async (queueId, value, executionId) => {
   return runQueueMutation(async () => {
     const [queue, config] = await Promise.all([
       getStorageValue1(storageKeys.QUEUE),
       getStorageValue1(storageKeys.CONFIG)
     ])
     const maxLinesPerCommand = getConfigValueByInputId(config, configInputIds.MAX_LINES_PER_COMMAND)
+    const currentItem = queue.find(item => item.id === queueId)
+
+    if (
+      executionId &&
+      (!currentItem ||
+        currentItem.executionId !== executionId ||
+        currentItem.status !== queueStatuses.IN_PROGRESS)
+    ) {
+      return currentItem || null
+    }
+
     const updatedQueue = queue.map(item => (item.id === queueId ? { ...item, ...value } : item))
     const [limitedQueue] = limitQueueByConfig(updatedQueue, maxLinesPerCommand)
 

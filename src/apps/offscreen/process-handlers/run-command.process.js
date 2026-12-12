@@ -1,13 +1,15 @@
 import { executeQueueCommand } from '../queue.scheduler'
 
 export default async (resolve, reject, data, { sender }) => {
-  const { commandId, line, tab, context, origin } = data
+  const { commandId, executionId, line, tab, context, origin } = data
   const extensionOrigin = chrome.runtime.getURL('')
 
   if (
     !sender.url?.startsWith(extensionOrigin) ||
     typeof commandId !== 'string' ||
     !commandId ||
+    (typeof executionId !== 'undefined' &&
+      (typeof executionId !== 'string' || !executionId)) ||
     typeof line !== 'string' ||
     !data.tab ||
     typeof tab !== 'object' ||

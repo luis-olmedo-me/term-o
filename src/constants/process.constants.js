@@ -11,6 +11,7 @@ export const processNames = {
   QUEUE_CHANGED: 'queue-changed',
   UPDATE_TERM_OPEN_STATE: 'update-term-open-state',
   GET_QUEUE: 'get-queue',
+  CLAIM_QUEUE_ITEM: 'claim-queue-item',
   UPDATE_QUEUE_ITEM: 'update-queue-item',
   DELETE_QUEUE_ITEM: 'delete-queue-item',
   CLEAR_QUEUE: 'clear-queue',

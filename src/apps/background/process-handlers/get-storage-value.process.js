@@ -1,4 +1,4 @@
-import { getStorageValue } from '@src/browser-api/storage.api'
+import { getStorageValueRaw } from '@src/browser-api/storage.api'
 import { storageValues } from '@src/constants/storage.constants'
 
 export default async (resolve, reject, data) => {
@@ -12,7 +12,7 @@ export default async (resolve, reject, data) => {
 
   try {
     const defaultValue = { value: storageValue.defaultValue, updatedAt: null }
-    const storedValue = await getStorageValue(
+    const storedValue = await getStorageValueRaw(
       storageValue.namespace,
       key,
       defaultValue,

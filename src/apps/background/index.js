@@ -1,6 +1,6 @@
 import processManager from '@src/libs/process-manager'
 
-import { getStorageValue1, setStorageValue1 } from '@src/browser-api/storage.api'
+import { getStorageValue, setStorageValue } from '@src/browser-api/storage.api'
 import { getCurrentTab, getTab } from '@src/browser-api/tabs.api'
 import { bannerTypes } from '@src/constants/banners.constants'
 import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
@@ -36,7 +36,7 @@ const signalOffscreenTermOpenState = async isTermOpen => {
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
 
 chrome.tabs.onActivated.addListener(async activeInfo => {
-  const config = await getStorageValue1(storageKeys.CONFIG)
+  const config = await getStorageValue(storageKeys.CONFIG)
   const switchTabAutomatically = getConfigValueByInputId(
     config,
     configInputIds.SWITCH_TAB_AUTOMATICALLY
@@ -45,20 +45,20 @@ chrome.tabs.onActivated.addListener(async activeInfo => {
   if (!switchTabAutomatically) return
   const tab = await getTab({ tabId: activeInfo.tabId })
 
-  setStorageValue1(storageKeys.TAB, tab)
+  setStorageValue(storageKeys.TAB, tab)
 })
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, updatedTab) => {
   if (changeInfo.status !== 'complete') return
-  const tab = await getStorageValue1(storageKeys.TAB)
+  const tab = await getStorageValue(storageKeys.TAB)
 
-  if (tab.id === tabId) setStorageValue1(storageKeys.TAB, updatedTab)
+  if (tab.id === tabId) setStorageValue(storageKeys.TAB, updatedTab)
 })
 
 chrome.runtime.onInstalled.addListener(async () => {
   const tab = await getCurrentTab()
 
-  await setStorageValue1(storageKeys.TAB, tab)
+  await setStorageValue(storageKeys.TAB, tab)
   await notifyOffscreenQueueChanged()
 })
 
@@ -105,8 +105,8 @@ chrome.runtime.onInstalled.addListener(async details => {
 
   if (was090) {
     const [config, banners] = await Promise.all([
-      getStorageValue1(storageKeys.CONFIG),
-      getStorageValue1(storageKeys.BANNERS)
+      getStorageValue(storageKeys.CONFIG),
+      getStorageValue(storageKeys.BANNERS)
     ])
     const updatedBanners = banners
       .filter(banner => banner.id !== 'terminal-context-outdated')
@@ -117,17 +117,17 @@ chrome.runtime.onInstalled.addListener(async details => {
       })
       .slice(-3)
 
-    await setStorageValue1(storageKeys.CONFIG, {
+    await setStorageValue(storageKeys.CONFIG, {
       ...config,
       [configInputIds.CONTEXT]: DEFAULT_CONTEXT
     })
-    await setStorageValue1(storageKeys.BANNERS, updatedBanners)
+    await setStorageValue(storageKeys.BANNERS, updatedBanners)
   }
 
   if (was093 || was092 || was091 || was090) {
-    await setStorageValue1(storageKeys.EVENTS, [])
+    await setStorageValue(storageKeys.EVENTS, [])
 
-    const banners = await getStorageValue1(storageKeys.BANNERS)
+    const banners = await getStorageValue(storageKeys.BANNERS)
     const updatedBanners = banners
       .filter(banner => banner.id !== 'tab-events-outdated')
       .concat({
@@ -137,6 +137,6 @@ chrome.runtime.onInstalled.addListener(async details => {
       })
       .slice(-3)
 
-    await setStorageValue1(storageKeys.BANNERS, updatedBanners)
+    await setStorageValue(storageKeys.BANNERS, updatedBanners)
   }
 })

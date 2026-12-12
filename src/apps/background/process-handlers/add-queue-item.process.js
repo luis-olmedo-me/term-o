@@ -1,4 +1,4 @@
-import { getStorageValue1 } from '@src/browser-api/storage.api'
+import { getStorageValue } from '@src/browser-api/storage.api'
 import { origins } from '@src/constants/command.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { addQueueItemToStorage } from '@src/helpers/queue.helpers'
@@ -19,7 +19,7 @@ export default async (resolve, reject, data) => {
   try {
     await addQueueItemToStorage({ line, origin, tab, event })
 
-    const updatedQueue = await getStorageValue1(storageKeys.QUEUE)
+    const updatedQueue = await getStorageValue(storageKeys.QUEUE)
 
     resolve(updatedQueue)
   } catch (error) {

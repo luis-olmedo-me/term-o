@@ -1,4 +1,4 @@
-import { setStorageValue1 } from '@src/browser-api/storage.api'
+import { setStorageValue } from '@src/browser-api/storage.api'
 import { storageKeys, storageValues } from '@src/constants/storage.constants'
 
 export default async (resolve, reject, data) => {
@@ -17,7 +17,7 @@ export default async (resolve, reject, data) => {
   }
 
   try {
-    await setStorageValue1(key, data.value)
+    await setStorageValue(key, data.value)
     resolve(data.value)
   } catch (error) {
     reject(error instanceof Error ? error.message : String(error))

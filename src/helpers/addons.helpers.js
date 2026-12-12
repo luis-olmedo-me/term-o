@@ -1,7 +1,7 @@
 import processManager from '@src/libs/process-manager'
 import CommandBase from '@src/templates/CommandBase'
 
-import { getStorageValue } from '@src/browser-api/storage.api'
+import { getStorageValueRaw } from '@src/browser-api/storage.api'
 import { storageNamespaces } from '@src/constants/storage.constants'
 import { createHelpView } from '@src/helpers/command.helpers'
 
@@ -16,7 +16,7 @@ export const convertAddonsToCommands = addons => {
 
         if (props.help) return createHelpView(command)
 
-        const code = await getStorageValue(
+        const code = await getStorageValueRaw(
           storageNamespaces.LOCAL,
           `addon_${addon.name}_handler`,
           null,

@@ -2,7 +2,11 @@ import processManager from '@src/libs/process-manager'
 import CommandBase from '@src/templates/CommandBase'
 import StorageSimple from '@src/templates/StorageSimple'
 
-import { deleteStorageValue, getStorageValue, setStorageValue } from '@src/browser-api/storage.api'
+import {
+  deleteStorageValue,
+  getStorageValueRaw,
+  setStorageValueRaw
+} from '@src/browser-api/storage.api'
 import { storageKeys } from '@src/constants/storage.constants'
 import { createHelpView } from '@src/helpers/command.helpers'
 
@@ -22,7 +26,7 @@ export class StorageAddons extends StorageSimple {
     const newAddons = this.$latest().value.concat({ name, version, options })
 
     this.$storageService.set(storageKeys.ADDONS, newAddons)
-    setStorageValue(this.$namespace, `addon_${name}_handler`, handler, false)
+    setStorageValueRaw(this.$namespace, `addon_${name}_handler`, handler, false)
   }
 
   delete(name) {
@@ -41,7 +45,7 @@ export class StorageAddons extends StorageSimple {
       name: foundAddon.name,
       version: foundAddon.version,
       options: foundAddon.options,
-      handler: await getStorageValue(this.$namespace, `addon_${name}_handler`)
+      handler: await getStorageValueRaw(this.$namespace, `addon_${name}_handler`)
     }
   }
 
@@ -56,7 +60,7 @@ export class StorageAddons extends StorageSimple {
 
           if (props.help) return createHelpView(command)
 
-          const code = await getStorageValue(namespace, `addon_${addon.name}_handler`)
+          const code = await getStorageValueRaw(namespace, `addon_${addon.name}_handler`)
           const logs = await processManager.executeCode({ code, props, addonNames })
 
           command.clearLogs()

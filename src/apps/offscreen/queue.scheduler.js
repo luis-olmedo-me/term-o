@@ -25,7 +25,16 @@ class QueueCommandExecutionError extends Error {
 }
 
 export const executeQueueCommand = async data => {
-  const { commandId, executionId, line, context, isTermOpen, origin, event, signal } = data
+  const {
+    queueItemId,
+    executionId,
+    line,
+    context,
+    isTermOpen,
+    origin,
+    event,
+    signal
+  } = data
 
   const [aliases, addons] = await Promise.all([
     processManager.getStorageValue({ key: storageKeys.ALIASES }),
@@ -50,7 +59,7 @@ export const executeQueueCommand = async data => {
   if (event) commandList.preloadParams(event.params)
 
   await processManager.updateQueueItem({
-    queueId: commandId,
+    queueItemId,
     executionId,
     value: { command: commandList.toJSON({ flat: true }) }
   })
@@ -60,7 +69,7 @@ export const executeQueueCommand = async data => {
   const sendProgress = async updatedCommandList => {
     try {
       await processManager.updateCommandProgress({
-        commandId,
+        queueItemId,
         executionId,
         command: updatedCommandList.toJSON({ flat: true })
       })
@@ -97,7 +106,7 @@ const recoverInterruptedQueueItems = async () => {
 
   for (const item of inProgressItems) {
     await processManager.updateQueueItem({
-      queueId: item.id,
+      queueItemId: item.id,
       executionId: item.executionId,
       value: { status: queueStatuses.INTERRUPTED }
     })
@@ -116,7 +125,7 @@ const claimNextQueueItem = async () => {
 
   const executionId = createUUIDv4()
   const claimedItem = await processManager.claimQueueItem({
-    queueId: nextItem.id,
+    queueItemId: nextItem.id,
     executionId
   })
 
@@ -142,7 +151,7 @@ const executeQueueItem = async queueItem => {
     }
 
     const result = await executeQueueCommand({
-      commandId: queueItem.id,
+      queueItemId: queueItem.id,
       line: queueItem.line,
       origin: queueItem.origin,
       tab: tab || {},
@@ -154,7 +163,7 @@ const executeQueueItem = async queueItem => {
     })
 
     await processManager.updateQueueItem({
-      queueId: queueItem.id,
+      queueItemId: queueItem.id,
       executionId: queueItem.executionId,
       value: {
         command: result,
@@ -176,7 +185,7 @@ const executeQueueItem = async queueItem => {
 
     try {
       await processManager.updateQueueItem({
-        queueId: queueItem.id,
+        queueItemId: queueItem.id,
         executionId: queueItem.executionId,
         value: { status }
       })
@@ -226,14 +235,14 @@ export const updateTermOpenState = nextIsTermOpen => {
   isTermOpen = Boolean(nextIsTermOpen)
 }
 
-export const retryQueueItem = async queueId => {
+export const retryQueueItem = async queueItemId => {
   const queue = await processManager.getQueue()
-  const queueItem = queue.find(item => item.id === queueId)
+  const queueItem = queue.find(item => item.id === queueItemId)
 
   if (!queueItem || !retryableQueueStatuses.includes(queueItem.status)) return false
 
   const updatedItem = await processManager.updateQueueItem({
-    queueId,
+    queueItemId,
     value: {
       status: queueStatuses.PENDING,
       executionId: null,

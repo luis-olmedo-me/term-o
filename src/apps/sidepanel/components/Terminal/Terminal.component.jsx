@@ -54,13 +54,13 @@ export const Terminal = () => {
     focusOnPrompt()
   }
 
-  const handleRetry = async queueId => {
+  const handleRetry = async queueItemId => {
     try {
-      const wasRetried = await processManager.retryQueueItem({ queueId })
+      const wasRetried = await processManager.retryQueueItem({ queueItemId })
 
-      if (!wasRetried) console.warn(`Queue item "${queueId}" is no longer retryable.`)
+      if (!wasRetried) console.warn(`Queue item "${queueItemId}" is no longer retryable.`)
     } catch (error) {
-      console.error(`Unable to retry queue item "${queueId}".`, error)
+      console.error(`Unable to retry queue item "${queueItemId}".`, error)
     }
   }
 

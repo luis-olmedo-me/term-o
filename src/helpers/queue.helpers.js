@@ -87,7 +87,7 @@ export const addQueueItemToStorage = async ({ line, origin, tab, event = null })
   })
 }
 
-export const claimQueueItemInStorage = async (queueId, executionId) => {
+export const claimQueueItemInStorage = async (queueItemId, executionId) => {
   return runQueueMutation(async () => {
     const queue = await getStorageValue1(storageKeys.QUEUE)
     const isExecuting = queue.some(item => item.status === queueStatuses.IN_PROGRESS)
@@ -95,7 +95,7 @@ export const claimQueueItemInStorage = async (queueId, executionId) => {
     if (isExecuting) return null
 
     const nextItem = queue.find(
-      item => item.id === queueId && item.status === queueStatuses.PENDING
+      item => item.id === queueItemId && item.status === queueStatuses.PENDING
     )
     if (!nextItem) return null
 
@@ -104,21 +104,23 @@ export const claimQueueItemInStorage = async (queueId, executionId) => {
       status: queueStatuses.IN_PROGRESS,
       executionId
     }
-    const updatedQueue = queue.map(item => (item.id === queueId ? claimedItem : item))
+    const updatedQueue = queue.map(item =>
+      item.id === queueItemId ? claimedItem : item
+    )
 
     await setStorageValue1(storageKeys.QUEUE, updatedQueue)
     return claimedItem
   })
 }
 
-export const updateQueueItemInStorage = async (queueId, value, executionId) => {
+export const updateQueueItemInStorage = async (queueItemId, value, executionId) => {
   return runQueueMutation(async () => {
     const [queue, config] = await Promise.all([
       getStorageValue1(storageKeys.QUEUE),
       getStorageValue1(storageKeys.CONFIG)
     ])
     const maxLinesPerCommand = getConfigValueByInputId(config, configInputIds.MAX_LINES_PER_COMMAND)
-    const currentItem = queue.find(item => item.id === queueId)
+    const currentItem = queue.find(item => item.id === queueItemId)
 
     if (
       executionId &&
@@ -129,22 +131,24 @@ export const updateQueueItemInStorage = async (queueId, value, executionId) => {
       return currentItem || null
     }
 
-    const updatedQueue = queue.map(item => (item.id === queueId ? { ...item, ...value } : item))
+    const updatedQueue = queue.map(item =>
+      item.id === queueItemId ? { ...item, ...value } : item
+    )
     const [limitedQueue] = limitQueueByConfig(updatedQueue, maxLinesPerCommand)
 
     await setStorageValue1(storageKeys.QUEUE, limitedQueue)
 
-    return limitedQueue.find(item => item.id === queueId) || null
+    return limitedQueue.find(item => item.id === queueItemId) || null
   })
 }
 
-export const deleteQueueItemFromStorage = async queueId => {
+export const deleteQueueItemFromStorage = async queueItemId => {
   return runQueueMutation(async () => {
     const queue = await getStorageValue1(storageKeys.QUEUE)
 
     await setStorageValue1(
       storageKeys.QUEUE,
-      queue.filter(item => item.id !== queueId)
+      queue.filter(item => item.id !== queueItemId)
     )
 
     return true

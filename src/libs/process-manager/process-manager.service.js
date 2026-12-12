@@ -186,11 +186,11 @@ class ProcessManager {
     })
   }
 
-  claimQueueItem({ queueId, executionId }) {
+  claimQueueItem({ queueItemId, executionId }) {
     return createWorkerProcessRequest({
       type: processNames.CLAIM_QUEUE_ITEM,
       defaultResponse: null,
-      data: { queueId, executionId }
+      data: { queueItemId, executionId }
     })
   }
 
@@ -226,18 +226,18 @@ class ProcessManager {
     })
   }
 
-  retryQueueItem({ queueId }) {
+  retryQueueItem({ queueItemId }) {
     return createWorkerProcessRequest({
       type: processNames.RETRY_QUEUE_ITEM,
       defaultResponse: false,
-      data: { queueId }
+      data: { queueItemId }
     })
   }
 
-  updateQueueItem({ queueId, executionId, value }) {
+  updateQueueItem({ queueItemId, executionId, value }) {
     const data = executionId
-      ? { queueId, executionId, value }
-      : { queueId, value }
+      ? { queueItemId, executionId, value }
+      : { queueItemId, value }
 
     return createWorkerProcessRequest({
       type: processNames.UPDATE_QUEUE_ITEM,
@@ -246,11 +246,11 @@ class ProcessManager {
     })
   }
 
-  deleteQueueItem({ queueId }) {
+  deleteQueueItem({ queueItemId }) {
     return createWorkerProcessRequest({
       type: processNames.DELETE_QUEUE_ITEM,
       defaultResponse: null,
-      data: { queueId }
+      data: { queueItemId }
     })
   }
 
@@ -262,23 +262,11 @@ class ProcessManager {
     })
   }
 
-  runCommandInOffscreen({ commandId, line, origin, tab, context, isTermOpen, event }) {
-    return createWorkerProcessRequest({
-      type: processNames.RUN_COMMAND,
-      defaultResponse: null,
-      data: { commandId, line, origin, tab, context, isTermOpen, event }
-    })
-  }
-
-  updateCommandProgress({ commandId, executionId, command }) {
-    const data = executionId
-      ? { commandId, executionId, command }
-      : { commandId, command }
-
+  updateCommandProgress({ queueItemId, executionId, command }) {
     return createWorkerProcessRequest({
       type: processNames.UPDATE_COMMAND_PROGRESS,
       defaultResponse: null,
-      data
+      data: { queueItemId, executionId, command }
     })
   }
 

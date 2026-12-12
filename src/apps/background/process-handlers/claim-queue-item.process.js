@@ -1,20 +1,20 @@
 import { claimQueueItemInStorage } from '@src/helpers/queue.helpers'
 
 export default async (resolve, reject, data) => {
-  const { queueId, executionId } = data
+  const { queueItemId, executionId } = data
 
   if (
-    typeof queueId !== 'string' ||
-    !queueId ||
+    typeof queueItemId !== 'string' ||
+    !queueItemId ||
     typeof executionId !== 'string' ||
     !executionId
   ) {
-    reject('A valid queue id and execution id are required.')
+    reject('A valid queue item id and execution id are required.')
     return
   }
 
   try {
-    resolve(await claimQueueItemInStorage(queueId, executionId))
+    resolve(await claimQueueItemInStorage(queueItemId, executionId))
   } catch (error) {
     reject(error instanceof Error ? error.message : String(error))
   }

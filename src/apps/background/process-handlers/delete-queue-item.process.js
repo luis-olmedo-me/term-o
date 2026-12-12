@@ -1,15 +1,15 @@
 import { deleteQueueItemFromStorage } from '@src/helpers/queue.helpers'
 
 export default async (resolve, reject, data) => {
-  const { queueId } = data
+  const { queueItemId } = data
 
-  if (typeof queueId !== 'string' || !queueId) {
-    reject('A valid queue id is required.')
+  if (typeof queueItemId !== 'string' || !queueItemId) {
+    reject('A valid queue item id is required.')
     return
   }
 
   try {
-    const updatedQueue = await deleteQueueItemFromStorage(queueId)
+    const updatedQueue = await deleteQueueItemFromStorage(queueItemId)
 
     resolve(updatedQueue)
   } catch (error) {

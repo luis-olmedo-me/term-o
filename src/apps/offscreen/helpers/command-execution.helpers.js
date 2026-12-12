@@ -8,11 +8,11 @@ import { storageKeys } from '@src/constants/storage.constants'
 import { convertAddonsToCommands } from '@src/helpers/addons.helpers'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createContext } from '@src/helpers/contexts.helpers'
-import { getIsTermOpen } from '../queue.scheduler'
+import { executeCode } from './execute-code.helpers'
 
 const commandParser = new CommandParser(commandBases)
 
-export const executeNestedCommand = async ({ line, origin }) => {
+export const executeNestedCommand = async ({ line, origin, isTermOpen }) => {
   if (typeof line !== 'string' || !line || !Object.values(origins).includes(origin)) {
     throw new Error('Invalid command execution request.')
   }
@@ -23,7 +23,16 @@ export const executeNestedCommand = async ({ line, origin }) => {
     processManager.getStorageValue({ key: storageKeys.TAB }),
     processManager.getStorageValue({ key: storageKeys.CONFIG })
   ])
-  const externalBases = convertAddonsToCommands(addons)
+  const executeAddonCode = data => {
+    return executeCode(data, nestedData =>
+      executeNestedCommand({
+        ...nestedData,
+        isTermOpen
+      })
+    )
+  }
+
+  const externalBases = convertAddonsToCommands(addons, executeAddonCode)
   const contextInput = getConfigValueByInputId(config, configInputIds.CONTEXT)
 
   commandParser.setAliases(aliases)
@@ -33,7 +42,7 @@ export const executeNestedCommand = async ({ line, origin }) => {
   const context = createContext(contextInput, tab)
 
   commandList.share({
-    isTermOpen: getIsTermOpen(),
+    isTermOpen,
     context,
     origin,
     commandList

@@ -1,11 +1,10 @@
-import processManager from '@src/libs/process-manager'
 import CommandBase from '@src/templates/CommandBase'
 
 import { getStorageValueRaw } from '@src/browser-api/storage.api'
 import { storageNamespaces } from '@src/constants/storage.constants'
 import { createHelpView } from '@src/helpers/command.helpers'
 
-export const convertAddonsToCommands = addons => {
+export const convertAddonsToCommands = (addons, executeCode) => {
   const addonNames = addons.map(addon => addon.name)
 
   return addons.map(addon => {
@@ -22,7 +21,7 @@ export const convertAddonsToCommands = addons => {
           null,
           false
         )
-        const logs = await processManager.executeCode({ code, props, addonNames })
+        const logs = await executeCode({ code, props, addonNames })
 
         command.clearLogs()
         command.log(...logs)

@@ -6,7 +6,6 @@ export const processNames = {
   DISPATCH_TAB_EVENT: 'dispatch-tab-event',
   SEND_TO_TAB: 'send-to-tab',
   DELETE_TABS_HISTORY: 'delete-tabs-history',
-  EXECUTE_CODE: 'execute-code',
   ADD_QUEUE_ITEM: 'add-queue-item',
   QUEUE_CHANGED: 'queue-changed',
   UPDATE_TERM_OPEN_STATE: 'update-term-open-state',

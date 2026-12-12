@@ -9,6 +9,8 @@ import { convertAddonsToCommands } from '@src/helpers/addons.helpers'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createContext } from '@src/helpers/contexts.helpers'
 import { createUUIDv4, debounce } from '@src/helpers/utils.helpers'
+import { executeNestedCommand } from './helpers/command-execution.helpers'
+import { executeCode } from './helpers/execute-code.helpers'
 
 let isDraining = false
 let hasPendingSignal = false
@@ -41,7 +43,14 @@ export const executeQueueCommand = async data => {
     processManager.getStorageValue({ key: storageKeys.ADDONS })
   ])
 
-  const externalBases = convertAddonsToCommands(addons)
+  const executeAddonCode = data =>
+    executeCode(data, nestedData =>
+      executeNestedCommand({
+        ...nestedData,
+        isTermOpen
+      })
+    )
+  const externalBases = convertAddonsToCommands(addons, executeAddonCode)
 
   commandParser.setAliases(aliases)
   commandParser.setExternalBases(externalBases)

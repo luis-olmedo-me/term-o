@@ -1,6 +1,5 @@
 import dispatchTabEvent from './dispatch-tab-event.process'
 import deleteTabsHistory from './delete-tabs-history.process'
-import executeCode from './execute-code.process'
 import addQueueItem from './add-queue-item.process'
 import claimQueueItem from './claim-queue-item.process'
 import clearQueue from './clear-queue.process'
@@ -35,7 +34,6 @@ export default {
   [processNames.DISPATCH_TAB_EVENT]: dispatchTabEvent,
   [processNames.SEND_TO_TAB]: dispatchToTab,
   [processNames.DELETE_TABS_HISTORY]: deleteTabsHistory,
-  [processNames.EXECUTE_CODE]: executeCode,
   [processNames.GET_EVENTS]: getEvents,
   [processNames.GET_FONTS_AVAILABLE]: getFontsAvailable,
   [processNames.GET_CURRENT_TAB]: getCurrentTab,

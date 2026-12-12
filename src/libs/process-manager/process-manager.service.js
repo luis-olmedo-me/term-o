@@ -170,14 +170,6 @@ class ProcessManager {
     })
   }
 
-  executeCode({ code, props, addonNames }) {
-    return createWorkerProcessRequest({
-      type: processNames.EXECUTE_CODE,
-      defaultResponse: {},
-      data: { code, props, addonNames }
-    })
-  }
-
   getQueue() {
     return createWorkerProcessRequest({
       type: processNames.GET_QUEUE,

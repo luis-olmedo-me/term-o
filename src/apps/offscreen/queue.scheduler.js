@@ -1,3 +1,4 @@
+import QueueCommandExecutionError from '@offscreen/errors/QueueCommandExecution'
 import commandParser from '@src/libs/command-parser'
 import processManager from '@src/libs/process-manager'
 
@@ -18,13 +19,6 @@ let isTermOpen = false
 let hasRecoveredQueue = false
 let activeQueueItemId = null
 let activeQueueAbortController = null
-
-class QueueCommandExecutionError extends Error {
-  constructor(error) {
-    super(error instanceof Error ? error.message : String(error), { cause: error })
-    this.name = 'QueueCommandExecutionError'
-  }
-}
 
 export const executeQueueCommand = async data => {
   const { queueItemId, executionId, line, context, isTermOpen, origin, event, signal } = data

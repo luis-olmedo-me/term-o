@@ -3,7 +3,7 @@
   position: relative;
   flex-direction: column;
   transition: background-color 0.2s ease-in-out;
-  background-color: $colors-background;
+  background-color: with-opacity($colors-brightBlack, 0.05);
   height: 100vh;
 }
 
@@ -12,20 +12,11 @@
   position: relative;
   justify-content: end;
   z-index: 1;
-  transition: box-shadow 0.2s ease-in-out;
-  box-shadow: 0 $space-550 $space-400 calc($space-400 * -1) $colors-background;
+  border-bottom: $space-50 solid with-opacity($colors-brightBlack, 0.2);
+  background-color: $colors-background;
   padding: 0;
 }
 
-.terminal__header_dropdown {
+.terminal__header_buttons {
   width: fit-content;
-
-  &_button {
-    border-width: 0 0 0 $space-50;
-  }
-
-  &_options {
-    border-width: $space-50 0 $space-50 $space-50;
-    border-radius: $radius-200 0 0 $radius-200;
-  }
 }

@@ -7,20 +7,19 @@ import { formatAddon, formatText } from '@src/helpers/format.helpers'
 import { quotify, truncate } from '@src/helpers/string.helpers'
 
 export const addonsHandler = async command => {
-  const storage = command.get('storage')
   const P = name => command.props[name]
 
   if (P`list`) {
-    const addons = storage.get(storageKeys.ADDONS)
-    const logs = addons.values.map(formatAddon)
+    const addons = await processManager.getStorageValue({ key: storageKeys.ADDONS })
+    const logs = addons.map(formatAddon)
 
     command.log(...logs)
   }
 
   if (P`upload`) {
-    const addons = storage.get(storageKeys.ADDONS)
-    const isTermOpen = command.get('isTermOpen')
     const origin = command.get('origin')
+    const isTermOpen = command.get('isTermOpen')
+    const addons = await processManager.getStorageValue({ key: storageKeys.ADDONS })
 
     if (!isTermOpen) {
       throw 'Please make sure the terminal is open before attempting to upload a file.'
@@ -38,17 +37,22 @@ export const addonsHandler = async command => {
       if (input !== 'y') throw `Invalid input ${quotedInput}. Defaulting to cancellation.`
     }
 
+    // FIXME: A scheme validation should be added to the uploaded file to ensure it is a valid addon.
     command.log(['"Select a file to upload."'])
     const file = await processManager.uploadFile({ extensions: ['json'] })
     const newAddon = JSON.parse(file.content)
 
-    const alreadyExists = addons.has(newAddon.name)
+    const alreadyExists = addons.some(addon => addon.name === newAddon.name)
     const isDefault = Object.values(commandNames).includes(newAddon.name)
 
-    if (isDefault) throw `The addon's name "${newAddon.name}" can not be taken.`
     if (alreadyExists) throw `The addon "${newAddon.name}" already exists.`
+    if (isDefault)
+      throw `The addon's name "${newAddon.name}" can not be taken by built-in commands.`
 
-    addons.add(newAddon)
+    const newAddons = addons.concat(newAddon)
+
+    await processManager.setStorageValue({ key: storageKeys.ADDONS, value: newAddons })
+
     const log = formatAddon(newAddon)
 
     command.clearLogs()
@@ -58,13 +62,17 @@ export const addonsHandler = async command => {
   if (P`delete`) {
     const name = P`name`
 
-    const addons = storage.get(storageKeys.ADDONS)
-    const addon = await addons.get(name)
+    const addons = await processManager.getStorageValue({ key: storageKeys.ADDONS })
+    const addon = addons.find(addon => addon.name === name)
 
     if (!addon) throw `The addon "${name}" does not exist.`
+
+    const newAddons = addons.filter(addon => addon.name !== name)
+
+    await processManager.setStorageValue({ key: storageKeys.ADDONS, value: newAddons })
+
     const log = formatAddon(addon)
 
-    addons.delete(name)
     command.log(log)
   }
 

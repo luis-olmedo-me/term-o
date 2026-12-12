@@ -99,6 +99,12 @@
     }
   }
 
+  &___size_small {
+    padding: $space-100 $space-100;
+    font-size: $fontSize-50;
+    line-height: $lineHeight-50;
+  }
+
   &___size_normal {
     padding: $space-300 $space-300;
     font-size: $fontSize-50;

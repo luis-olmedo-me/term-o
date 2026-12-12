@@ -38,11 +38,11 @@ export const configInputIds = {
   EXPORT_CONFIGURATION: 'export-configuration',
   IMPORT_CONFIGURATION: 'import-configuration',
   STATUS_INDICATOR: 'status-indicator',
-  STATUS_BAR: 'status-bar',
   STATUS_LIGHT: 'status-light',
   LINE_TRUNCATION: 'line-truncation',
   ASSISTED_SELECTION: 'assisted-selection',
-  CARET_SHAPE: 'caret-shape'
+  CARET_SHAPE: 'caret-shape',
+  COMMAND_SEPARATOR: 'command-separator'
 }
 
 export const statusIndicators = {
@@ -75,8 +75,8 @@ export const configDefaultValues = {
   [configInputIds.RESET_CONFIGURATION]: 'Reset',
   [configInputIds.CLEAR_USER_DATA]: 'Restore',
   [configInputIds.STATUS_INDICATOR]: statusIndicators.DOT,
-  [configInputIds.STATUS_BAR]: true,
-  [configInputIds.STATUS_LIGHT]: false
+  [configInputIds.STATUS_LIGHT]: false,
+  [configInputIds.COMMAND_SEPARATOR]: true
 }
 
 export const defaultConfigSections = [
@@ -130,6 +130,17 @@ export const defaultConfigSections = [
         options: [],
         validations: [],
         value: configDefaultValues[configInputIds.ASSISTED_SELECTION]
+      },
+      {
+        id: configInputIds.COMMAND_SEPARATOR,
+        name: 'Command separator',
+        description: 'Defines whether to use a line between commands.',
+        type: availableInputTypes.BOOLEAN,
+        postFix: null,
+        iconButton: null,
+        options: [],
+        validations: [],
+        value: configDefaultValues[configInputIds.COMMAND_SEPARATOR]
       },
       {
         id: configInputIds.MAX_LINES_PER_COMMAND,
@@ -250,17 +261,6 @@ export const defaultConfigSections = [
         options: [],
         validations: [],
         value: configDefaultValues[configInputIds.FONT_FAMILY]
-      },
-      {
-        id: configInputIds.STATUS_BAR,
-        name: 'Status bar',
-        description: 'Display the status bar in the terminal prompt.',
-        type: availableInputTypes.BOOLEAN,
-        postFix: null,
-        iconButton: null,
-        options: [],
-        validations: [],
-        value: configDefaultValues[configInputIds.STATUS_BAR]
       },
       {
         id: configInputIds.STATUS_LIGHT,

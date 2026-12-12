@@ -10,7 +10,7 @@ import { getClassNameByInputsCaret } from './ThemeProvider.helpers'
 import { provider } from './ThemeProvider.module.scss'
 
 export const ThemeProvider = ({ children }) => {
-  const [config] = useStorage({ key: storageKeys.CONFIG })
+  const config = useStorage({ key: storageKeys.CONFIG })
 
   const caretShape = config.getValueById(configInputIds.CARET_SHAPE)
 

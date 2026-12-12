@@ -1,7 +1,7 @@
 # Term-O Commands
 
 > Version 0.9.4  
-> Updated: 2026-08-06
+> Updated: 2026-11-25
 
 ---
 
@@ -29,7 +29,6 @@ dom --search --tag "button" --content "Submit" --see-xpath
   - [STYLE](#style)
   - [INSPECT](#inspect)
   - [NOTIFY](#notify)
-  - [SEARCH](#search)
   - [STORAGE](#storage)
   - [EVENTS](#events)
   - [INPUT](#input)

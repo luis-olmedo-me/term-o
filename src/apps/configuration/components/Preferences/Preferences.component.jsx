@@ -32,7 +32,7 @@ import {
 } from './Preferences.module.scss'
 
 export const Preferences = () => {
-  const [config] = useStorage({ key: storageKeys.CONFIG })
+  const config = useStorage({ key: storageKeys.CONFIG })
 
   const [search, setSearch] = useState('')
   const [selectedSectionId, setSelectedSectionId] = useState(configIds.FUNCTIONALITY)

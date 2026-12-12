@@ -1,6 +1,6 @@
 import EventListener from '@src/templates/EventListener'
 
-import { getStorageValue, setStorageValue } from '@src/browser-api/storage.api'
+import { getStorageValueRaw, setStorageValueRaw } from '@src/browser-api/storage.api'
 import {
   storageKeysNonExportables,
   storageKeysNonResetables,
@@ -16,7 +16,6 @@ export class Storage extends EventListener {
     super()
 
     this.initiated = false
-    this.manualMode = false
     this.handleStorageChangesRef = this.handleStorageChanges.bind(this)
     this.values = storageValues.reduce(
       (values, { key, Template, defaultValue, namespace, json }) => {
@@ -36,7 +35,7 @@ export class Storage extends EventListener {
     const promises = storageValues.map(({ namespace, key, defaultValue, json }) => {
       const defaultStorageValue = { value: defaultValue, updatedAt: null }
 
-      return getStorageValue(namespace, key, defaultStorageValue, json).then(result => {
+      return getStorageValueRaw(namespace, key, defaultStorageValue, json).then(result => {
         const isDefault = result.value === defaultValue
 
         if (!isDefault) this.getInstance(key).$update(result)
@@ -45,7 +44,7 @@ export class Storage extends EventListener {
 
     await Promise.all(promises)
 
-    if (!this.manualMode) chrome.storage.onChanged.addListener(this.handleStorageChangesRef)
+    chrome.storage.onChanged.addListener(this.handleStorageChangesRef)
 
     this.initiated = true
     this.dispatchEvent('init', this)
@@ -98,9 +97,10 @@ export class Storage extends EventListener {
   set(storageKey, newValue) {
     if (storageKey in this.values) {
       const instance = this.getInstance(storageKey)
+      const validValue = typeof newValue === 'function' ? newValue(instance.$value) : newValue
 
-      instance.$update({ value: newValue, updatedAt: new Date().toISOString() })
-      setStorageValue(instance.$namespace, storageKey, instance.$latest(), instance.$json)
+      instance.$update({ value: validValue, updatedAt: new Date().toISOString() })
+      return setStorageValueRaw(instance.$namespace, storageKey, instance.$latest(), instance.$json)
     }
   }
 
@@ -126,12 +126,5 @@ export class Storage extends EventListener {
     }
 
     return hasUpdated
-  }
-
-  handleStorageChangesManually() {
-    chrome.storage.onChanged.removeListener(this.handleStorageChangesRef)
-    this.manualMode = true
-
-    return this
   }
 }

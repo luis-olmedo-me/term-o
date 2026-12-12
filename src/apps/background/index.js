@@ -11,14 +11,20 @@ import { ensureOffscreenIsActive } from './offscreen.helpers'
 import processHandlers from './process-handlers'
 
 let sidePanelPort = null
+let queueNotificationTail = Promise.resolve()
 
 const backgroundHandler = setUpHandlers(processHandlers, async (_request, sender) => {
   return { sender }
 })
 
-const notifyOffscreenQueueChanged = async () => {
-  await ensureOffscreenIsActive()
-  await processManager.queueChanged({ isTermOpen: !!sidePanelPort })
+const notifyOffscreenQueueChanged = queueRevision => {
+  const notification = queueNotificationTail.then(async () => {
+    await ensureOffscreenIsActive()
+    await processManager.queueChanged({ queueRevision })
+  })
+
+  queueNotificationTail = notification.catch(() => undefined)
+  return notification
 }
 
 const updateOffscreenTermOpenState = async () => {
@@ -59,7 +65,9 @@ chrome.storage.onChanged.addListener(async changes => {
   if (!(storageKeys.QUEUE in changes)) return
 
   try {
-    await notifyOffscreenQueueChanged()
+    const updatedQueueValue = changes[storageKeys.QUEUE].newValue
+
+    await notifyOffscreenQueueChanged(updatedQueueValue)
   } catch (error) {
     console.error('Unable to notify the offscreen queue scheduler.', error)
   }

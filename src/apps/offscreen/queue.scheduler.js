@@ -257,7 +257,7 @@ export const retryQueueItem = async queueItemId => {
 }
 
 export const notifyQueueChanged = nextIsTermOpen => {
-  isTermOpen = Boolean(nextIsTermOpen)
+  if (typeof nextIsTermOpen === 'boolean') isTermOpen = nextIsTermOpen
   hasPendingSignal = true
 
   if (isDraining) return

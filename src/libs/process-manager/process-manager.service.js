@@ -202,11 +202,11 @@ class ProcessManager {
     })
   }
 
-  queueChanged({ isTermOpen }) {
+  queueChanged({ queueRevision }) {
     return createWorkerProcessRequest({
       type: processNames.QUEUE_CHANGED,
       defaultResponse: null,
-      data: { isTermOpen }
+      data: { queueRevision }
     })
   }
 
@@ -235,9 +235,7 @@ class ProcessManager {
   }
 
   updateQueueItem({ queueItemId, executionId, value }) {
-    const data = executionId
-      ? { queueItemId, executionId, value }
-      : { queueItemId, value }
+    const data = executionId ? { queueItemId, executionId, value } : { queueItemId, value }
 
     return createWorkerProcessRequest({
       type: processNames.UPDATE_QUEUE_ITEM,

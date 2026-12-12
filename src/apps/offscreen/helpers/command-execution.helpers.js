@@ -1,5 +1,5 @@
+import CommandParser from '@offscreen/libs/command-parser'
 import commandBases from '@src/commands'
-import CommandParser from '@src/libs/command-parser'
 import processManager from '@src/libs/process-manager'
 
 import { convertAddonsToCommands } from '@offscreen/helpers/addons.helpers'

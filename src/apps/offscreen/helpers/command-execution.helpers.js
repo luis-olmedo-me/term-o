@@ -2,13 +2,13 @@ import commandBases from '@src/commands'
 import CommandParser from '@src/libs/command-parser/manual'
 import processManager from '@src/libs/process-manager'
 
+import { convertAddonsToCommands } from '@offscreen/helpers/addons.helpers'
+import { executeCode } from '@offscreen/helpers/execute-code.helpers'
 import { origins } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
-import { convertAddonsToCommands } from '@src/helpers/addons.helpers'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createContext } from '@src/helpers/contexts.helpers'
-import { executeCode } from './execute-code.helpers'
 
 const commandParser = new CommandParser(commandBases)
 

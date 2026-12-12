@@ -1,16 +1,16 @@
 import commandParser from '@src/libs/command-parser'
 import processManager from '@src/libs/process-manager'
 
+import { convertAddonsToCommands } from '@offscreen/helpers/addons.helpers'
+import { executeNestedCommand } from '@offscreen/helpers/command-execution.helpers'
+import { executeCode } from '@offscreen/helpers/execute-code.helpers'
 import { commandStatuses } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
 import { queueStatuses, retryableQueueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
-import { convertAddonsToCommands } from '@src/helpers/addons.helpers'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createContext } from '@src/helpers/contexts.helpers'
 import { createUUIDv4, debounce } from '@src/helpers/utils.helpers'
-import { executeNestedCommand } from './helpers/command-execution.helpers'
-import { executeCode } from './helpers/execute-code.helpers'
 
 let isDraining = false
 let hasPendingSignal = false
@@ -27,16 +27,7 @@ class QueueCommandExecutionError extends Error {
 }
 
 export const executeQueueCommand = async data => {
-  const {
-    queueItemId,
-    executionId,
-    line,
-    context,
-    isTermOpen,
-    origin,
-    event,
-    signal
-  } = data
+  const { queueItemId, executionId, line, context, isTermOpen, origin, event, signal } = data
 
   const [aliases, addons] = await Promise.all([
     processManager.getStorageValue({ key: storageKeys.ALIASES }),

@@ -4,14 +4,10 @@ import { BANNER_DURATION } from '@src/constants/banners.constants'
 import { iconSizes } from '@src/constants/icon.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { useEffect } from 'preact/hooks'
-import {
-  getClassNameByBannerType,
-  getClassNameByIndicator,
-  getIconByBannerType
-} from './Banners.helpers'
+import { getClassNameByBannerType, getIconByBannerType } from './Banners.helpers'
 import { banners__banner, banners__container } from './Banners.module.scss'
 
-export const Banners = ({ statusIndicator }) => {
+export const Banners = () => {
   const banners = useStorage({ key: storageKeys.BANNERS })
 
   useEffect(
@@ -26,11 +22,10 @@ export const Banners = ({ statusIndicator }) => {
   )
 
   const hasBanners = banners.values.length > 0
-  const classByIndicator = getClassNameByIndicator(statusIndicator)
 
   return (
     hasBanners && (
-      <div className={`${banners__container} ${classByIndicator}`}>
+      <div className={banners__container}>
         {banners.values.map(({ id, message, type }) => {
           const classNameByType = getClassNameByBannerType(type)
           const IconByType = getIconByBannerType(type)
@@ -52,6 +47,4 @@ export const Banners = ({ statusIndicator }) => {
   )
 }
 
-Banners.propTypes = {
-  statusIndicator: String
-}
+Banners.propTypes = {}

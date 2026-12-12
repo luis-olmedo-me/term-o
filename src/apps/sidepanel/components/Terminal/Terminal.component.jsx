@@ -29,7 +29,6 @@ export const Terminal = () => {
   const addons = useStorage({ key: storageKeys.ADDONS })
 
   const rawContext = config.getValueById(configInputIds.CONTEXT)
-  const statusIndicator = config.getValueById(configInputIds.STATUS_INDICATOR)
 
   const focusOnPrompt = useCallback(() => {
     inputRef.current?.focus()
@@ -95,7 +94,7 @@ export const Terminal = () => {
 
   return (
     <div className={terminal} onMouseUp={handleMouseUp}>
-      <Banners statusIndicator={statusIndicator} />
+      <Banners />
 
       <header className={terminal__header}>
         {queue.isExecuting && (

@@ -1,9 +1,11 @@
 import { getStorageValue, setStorageValue } from '@src/browser-api/storage.api'
+import { bannerTypes } from '@src/constants/banners.constants'
 import { origins } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
 import { queueStatuses, terminalQueueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { createUUIDv4 } from '@src/helpers/utils.helpers'
+import { addBanner } from './banners.helpers'
 import { getConfigValueByInputId } from './config.helpers'
 
 let queueMutationTail = Promise.resolve()
@@ -130,7 +132,15 @@ export const updateQueueItemInStorage = async (queueItemId, value, executionId) 
     }
 
     const updatedQueue = queue.map(item => (item.id === queueItemId ? { ...item, ...value } : item))
-    const [limitedQueue] = limitQueueByConfig(updatedQueue, maxLinesPerCommand)
+    const [limitedQueue, discardedCount] = limitQueueByConfig(updatedQueue, maxLinesPerCommand)
+
+    if (discardedCount > 0) {
+      addBanner({
+        id: 'discarded-command-lines',
+        message: `${discardedCount} command lines were discarded.`,
+        type: bannerTypes.WARNING
+      })
+    }
 
     await setStorageValue(storageKeys.QUEUE, limitedQueue)
 

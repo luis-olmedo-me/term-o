@@ -4,19 +4,12 @@
 .banners__container {
   display: flex;
   position: absolute;
-  top: 110%;
-  right: 1.5rem;
+  top: 30px;
+  right: 0;
+  left: 0;
   row-gap: $space-200;
   flex-direction: column;
-
-  &___indicator_half_dot {
-    left: 0.75rem;
-  }
-
-  &___indicator_dot,
-  &___indicator_none {
-    left: 1.25rem;
-  }
+  z-index: 1;
 }
 
 .banners__banner {
@@ -29,9 +22,9 @@
   cursor: pointer;
   margin: 0;
   box-shadow: 0 $space-150 $space-300 $space-100 #00000030;
-  border: var(--space-50) solid with-opacity($colors-brightBlack, 0.5);
-  border-radius: $radius-200;
-  padding: $space-100 $space-300;
+  border: solid with-opacity($colors-brightBlack, 0.5);
+  border-width: 0 var(--space-50);
+  padding: $space-200 $space-300;
   font-size: $fontSize-50;
   user-select: none;
   white-space: pre-line;

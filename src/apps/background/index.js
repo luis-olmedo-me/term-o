@@ -2,8 +2,7 @@ import processManager from '@src/libs/process-manager'
 
 import { getStorageValue, setStorageValue } from '@src/browser-api/storage.api'
 import { getCurrentTab, getTab } from '@src/browser-api/tabs.api'
-import { bannerTypes } from '@src/constants/banners.constants'
-import { configInputIds, DEFAULT_CONTEXT } from '@src/constants/config.constants'
+import { configInputIds } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { setUpHandlers } from '@src/helpers/process.helpers'
@@ -94,49 +93,4 @@ chrome.runtime.onStartup.addListener(() => {
   notifyOffscreenQueueChanged().catch(error => {
     console.error('Unable to restart the offscreen queue scheduler.', error)
   })
-})
-
-chrome.runtime.onInstalled.addListener(async details => {
-  if (details.reason !== 'update') return
-  const was090 = details.previousVersion === '0.9.0'
-  const was091 = details.previousVersion === '0.9.1'
-  const was092 = details.previousVersion === '0.9.2'
-  const was093 = details.previousVersion === '0.9.3'
-
-  if (was090) {
-    const [config, banners] = await Promise.all([
-      getStorageValue(storageKeys.CONFIG),
-      getStorageValue(storageKeys.BANNERS)
-    ])
-    const updatedBanners = banners
-      .filter(banner => banner.id !== 'terminal-context-outdated')
-      .concat({
-        message: 'Invalid terminal context line were cleared.',
-        type: bannerTypes.INFO,
-        id: 'terminal-context-outdated'
-      })
-      .slice(-3)
-
-    await setStorageValue(storageKeys.CONFIG, {
-      ...config,
-      [configInputIds.CONTEXT]: DEFAULT_CONTEXT
-    })
-    await setStorageValue(storageKeys.BANNERS, updatedBanners)
-  }
-
-  if (was093 || was092 || was091 || was090) {
-    await setStorageValue(storageKeys.EVENTS, [])
-
-    const banners = await getStorageValue(storageKeys.BANNERS)
-    const updatedBanners = banners
-      .filter(banner => banner.id !== 'tab-events-outdated')
-      .concat({
-        message: 'Invalid tab events were cleared.',
-        type: bannerTypes.INFO,
-        id: 'tab-events-outdated'
-      })
-      .slice(-3)
-
-    await setStorageValue(storageKeys.BANNERS, updatedBanners)
-  }
 })

@@ -62,12 +62,12 @@ chrome.runtime.onInstalled.addListener(async () => {
 })
 
 chrome.storage.onChanged.addListener(async changes => {
-  if (!(storageKeys.QUEUE in changes)) return
+  const queueChanges = changes[storageKeys.QUEUE]
+
+  if (!queueChanges) return
 
   try {
-    const updatedQueueValue = changes[storageKeys.QUEUE].newValue
-
-    await notifyOffscreenQueueChanged(updatedQueueValue)
+    await notifyOffscreenQueueChanged(queueChanges.newValue)
   } catch (error) {
     console.error('Unable to notify the offscreen queue scheduler.', error)
   }

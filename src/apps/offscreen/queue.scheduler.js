@@ -1,5 +1,6 @@
 import QueueCommandExecutionError from '@offscreen/errors/QueueCommandExecution'
-import commandParser from '@src/libs/command-parser'
+import commandBases from '@src/commands'
+import CommandParser from '@src/libs/command-parser'
 import processManager from '@src/libs/process-manager'
 
 import { convertAddonsToCommands } from '@offscreen/helpers/addons.helpers'
@@ -19,6 +20,8 @@ let isTermOpen = false
 let hasRecoveredQueue = false
 let activeQueueItemId = null
 let activeQueueAbortController = null
+
+const commandParser = new CommandParser(commandBases)
 
 export const executeQueueCommand = async data => {
   const { queueItemId, executionId, line, context, isTermOpen, origin, event, signal } = data

@@ -1,7 +1,7 @@
 import BackgroundLogo from '@src/svg/background-logo.svg?raw'
 
 import { configInputIds } from '@src/constants/config.constants'
-import { themeModes, themeVariants } from '@src/constants/themes.constants'
+import { defaultStyleMeasures, themeModes, themeVariants } from '@src/constants/themes.constants'
 import { getConfigValueByInputId } from './config.helpers'
 import { fillTemplate, quotify, toTitleCase } from './string.helpers'
 import { isDarkTheme } from './utils.helpers'
@@ -94,6 +94,7 @@ export const getThemeFromConfig = (config, themes) => {
   const isFlatVariant = fontVariant === themeVariants.FLAT
 
   return {
+    ...defaultStyleMeasures,
     ...currentTheme,
     colors: { ...selectedTheme, ...accentColors },
     font: fontFamily,

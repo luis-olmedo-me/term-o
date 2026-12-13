@@ -3,7 +3,6 @@ import StorageQueue from '@src/templates/StorageQueue'
 import StorageSimple from '@src/templates/StorageSimple'
 import StorageTab from '@src/templates/StorageTab'
 
-import { StorageBanners } from '@src/templates/StorageBanners/StorageBanners.template'
 import { configDefaultValues } from './config.constants'
 import { defaultColorTheme } from './themes.constants'
 
@@ -96,7 +95,7 @@ export const storageValues = [
     key: storageKeys.BANNERS,
     namespace: storageNamespaces.SESSION,
     defaultValue: [],
-    Template: StorageBanners,
+    Template: StorageSimple,
     json: true
   }
 ]

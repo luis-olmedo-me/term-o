@@ -1,5 +1,6 @@
 import useStorage from '@src/hooks/useStorage'
 
+import { removeBannerById } from '@sidepanel/helpers/banners.helpers'
 import { BANNER_DURATION } from '@src/constants/banners.constants'
 import { iconSizes } from '@src/constants/icon.constants'
 import { storageKeys } from '@src/constants/storage.constants'
@@ -13,7 +14,7 @@ export const Banners = () => {
   useEffect(
     function removeBanners() {
       const timeoutIds = banners.values.map(banner =>
-        setTimeout(() => banners.remove(banner.id), BANNER_DURATION)
+        setTimeout(() => removeBannerById(banner.id), BANNER_DURATION)
       )
 
       return () => timeoutIds.forEach(clearTimeout)

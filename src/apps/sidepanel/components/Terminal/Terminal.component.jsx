@@ -114,7 +114,7 @@ export const Terminal = () => {
         loading={queue.isExecuting}
         context={context}
         aliases={aliases}
-        addons={addons.values}
+        addons={addons}
         name="terminal-prompt"
       />
     </div>

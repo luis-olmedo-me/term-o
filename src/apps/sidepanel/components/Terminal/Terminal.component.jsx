@@ -10,13 +10,18 @@ import Close from '@src/icons/Close.icon'
 import Stop from '@src/icons/Stop.icon'
 import processManager from '@src/libs/process-manager'
 
-import { switchOrCreateTab } from '@src/browser-api/tabs.api'
 import { buttonSizes } from '@src/components/Button/Button.constants'
 import { origins } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
 import { iconSizes } from '@src/constants/icon.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { createContext } from '@src/helpers/contexts.helpers'
+import {
+  handleCancelCurrent,
+  handleGearClick,
+  handleRefreshClick,
+  handleRetry
+} from './Terminal.helpers'
 import { terminal, terminal__header, terminal__header_buttons } from './Terminal.module.scss'
 
 export const Terminal = () => {
@@ -53,26 +58,6 @@ export const Terminal = () => {
     focusOnPrompt()
   }
 
-  const handleRetry = async queueItemId => {
-    try {
-      const wasRetried = await processManager.retryQueueItem({ queueItemId })
-
-      if (!wasRetried) console.warn(`Queue item "${queueItemId}" is no longer retryable.`)
-    } catch (error) {
-      console.error(`Unable to retry queue item "${queueItemId}".`, error)
-    }
-  }
-
-  const handleCancelCurrent = async () => {
-    try {
-      const wasCancelled = await processManager.cancelCurrentQueueItem()
-
-      if (!wasCancelled) console.warn('There is no command currently executing.')
-    } catch (error) {
-      console.error('Unable to cancel the current command.', error)
-    }
-  }
-
   const context = createContext(rawContext, tab)
 
   const handleMouseUp = () => {
@@ -82,14 +67,6 @@ export const Terminal = () => {
       removePromptFocusEvent()
       focusOnPrompt()
     }
-  }
-
-  const handleRefreshClick = () => {
-    chrome.runtime.reload()
-  }
-
-  const handleGearClick = () => {
-    switchOrCreateTab({ url: chrome.runtime.getURL('configuration.html') })
   }
 
   return (

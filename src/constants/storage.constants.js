@@ -1,4 +1,3 @@
-import StorageAddons from '@src/templates/StorageAddons'
 import StorageConfig from '@src/templates/StorageConfig'
 import StorageQueue from '@src/templates/StorageQueue'
 import StorageSimple from '@src/templates/StorageSimple'
@@ -69,7 +68,7 @@ export const storageValues = [
     key: storageKeys.ADDONS,
     namespace: storageNamespaces.LOCAL,
     defaultValue: [],
-    Template: StorageAddons,
+    Template: StorageSimple,
     json: true
   },
   {

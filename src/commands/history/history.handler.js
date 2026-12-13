@@ -1,4 +1,5 @@
-import { deleteTabsHistory, getTabsHistory } from '@src/browser-api/history.api'
+import processManager from '@src/libs/process-manager'
+
 import { createHelpView } from '@src/helpers/command.helpers'
 import { formatHistoryItem } from '@src/helpers/format.helpers'
 import { spreadIf } from '@src/helpers/utils.helpers'
@@ -10,7 +11,7 @@ export const historyHandler = async command => {
     const dateTimeFrom = P`from` ? new Date(P`from`).getTime() : 0
     const dateTimeTo = P`to` && new Date(P`to`).getTime()
 
-    const history = await getTabsHistory({
+    const history = await processManager.getTabsHistory({
       startTime: dateTimeFrom,
       maxResults: P`max-results`,
       byTitle: P`title`,
@@ -27,13 +28,13 @@ export const historyHandler = async command => {
     const dateTimeFrom = new Date(P`from`).getTime()
     const dateTimeTo = new Date(P`to`).getTime()
 
-    const history = await getTabsHistory({
+    const history = await processManager.getTabsHistory({
       maxResults: 1000,
       startTime: dateTimeFrom,
       endTime: dateTimeTo
     })
 
-    await deleteTabsHistory({
+    await processManager.deleteTabsHistory({
       startTime: dateTimeFrom,
       endTime: dateTimeTo
     })

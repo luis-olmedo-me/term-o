@@ -1,11 +1,9 @@
-import { commandStatuses, origins } from '@src/constants/command.constants'
+import { commandStatuses } from '@src/constants/command.constants'
 import { statusIndicators } from '@src/constants/config.constants'
 import {
   viewer__command___indicator_dot,
   viewer__command___indicator_half_dot,
   viewer__command___indicator_none,
-  viewer__command___origin_auto,
-  viewer__command___origin_manual,
   viewer__command___status_done,
   viewer__command___status_error,
   viewer__command___status_executing,
@@ -91,12 +89,6 @@ export const selectToken = (element, startIndex, endIndex) => {
   range.setEnd(endPos.node, endPos.offset)
 
   selection.addRange(range)
-}
-
-export const getClassNameByOrigin = origin => {
-  if (origin === origins.AUTO) return viewer__command___origin_auto
-  if (origin === origins.MANUAL) return viewer__command___origin_manual
-  return ''
 }
 
 export const getClassNameByStatus = status => {

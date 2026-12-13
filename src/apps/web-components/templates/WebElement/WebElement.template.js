@@ -1,8 +1,8 @@
-import { fillTemplate } from '@src/helpers/string.helpers'
-import { baseSheet } from './WebElement.constants'
 import webElementHtml from './WebElement.raw.html?raw'
 
+import { fillTemplate } from '@src/helpers/string.helpers'
 import { createCssVariablesFromTheme } from '@src/helpers/themes.helpers'
+import { baseSheet } from './WebElement.constants'
 
 export class WebElement extends HTMLElement {
   constructor({ html, css, isolated }) {

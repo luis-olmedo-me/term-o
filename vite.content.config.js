@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       '@content': resolve(__dirname, 'src/apps/content'),
+      '@offscreen': resolve(__dirname, 'src/apps/offscreen'),
       '@src': resolve(__dirname, 'src'),
       react: 'preact/compat',
       'react-dom': 'preact/compat'

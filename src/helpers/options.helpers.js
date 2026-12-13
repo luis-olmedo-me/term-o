@@ -32,15 +32,18 @@ export const parseOptions = (index, arg, argsBySpace, type) => {
     case commandTypes.STRING: {
       index++
       const argValue = argsBySpace.at(index) || ''
-      const truncatedArgValue = truncate(argValue, 30)
       const quote = argValue.charAt(0)
       const hasQuotes = isStrictQuoted(argValue)
 
       if (!hasQuotes && !argValue)
         throw `${arg} expects for quoted ${typeLabel} value. Instead, it received nothing.`
 
-      if (!hasQuotes)
-        throw `${arg} expects for quoted ${typeLabel} value. Instead, it received ${quotify(truncatedArgValue)}.`
+      if (!hasQuotes) {
+        const truncatedArgValue = truncate(argValue, 30)
+        const quotedArgValue = quotify(truncatedArgValue)
+
+        throw `${arg} expects for quoted ${typeLabel} value. Instead, it received ${quotedArgValue}.`
+      }
 
       const quotesPattern = new RegExp(`^${quote}|${quote}$`, 'g')
       const value = argValue.replace(quotesPattern, '')
@@ -48,13 +51,27 @@ export const parseOptions = (index, arg, argsBySpace, type) => {
       const quotePattern = new RegExp(`(?<!\\\\)${quote}`, 'g')
       const quotesCount = countMatches(argValue, quotePattern)
 
-      if (quotesCount !== 2)
-        throw `${arg} expects for a properly quoted ${typeLabel} value. Instead, it received ${quotify(truncatedArgValue)}.`
+      if (quotesCount !== 2) {
+        const truncatedArgValue = truncate(argValue, 30)
+        const quotedArgValue = quotify(truncatedArgValue)
+
+        throw `${arg} expects for a properly quoted ${typeLabel} value. Instead, it received ${quotedArgValue}.`
+      }
 
       return { value, newIndex: index }
     }
 
     case commandTypes.BOOLEAN: {
+      const nextArg = argsBySpace.at(index + 1)
+      const isValidNextArg = !nextArg || nextArg.startsWith('-')
+
+      if (!isValidNextArg) {
+        const truncatedNextArg = truncate(nextArg, 30)
+        const quotedNextArg = quotify(truncatedNextArg)
+
+        throw `${arg} is a ${typeLabel} flag and does not accept a value. Instead, it received ${quotedNextArg}.`
+      }
+
       return { value: true, newIndex: index }
     }
 
@@ -63,8 +80,12 @@ export const parseOptions = (index, arg, argsBySpace, type) => {
       const value = Number(nextArg)
       const isValidNumber = !Number.isNaN(value)
 
-      if (!isValidNumber)
-        throw `"${arg}" expects ${typeLabel} value. Instead, it received ${nextArg}.`
+      if (!isValidNumber) {
+        const truncatedNextArg = truncate(nextArg, 30)
+        const quotedNextArg = quotify(truncatedNextArg)
+
+        throw `"${arg}" expects ${typeLabel} value. Instead, it received ${quotedNextArg}.`
+      }
 
       return { value, newIndex: index }
     }

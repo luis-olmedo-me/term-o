@@ -170,19 +170,93 @@ class ProcessManager {
     })
   }
 
-  executeCode({ code, props, addonNames }) {
+  getQueue() {
     return createWorkerProcessRequest({
-      type: processNames.EXECUTE_CODE,
-      defaultResponse: {},
-      data: { code, props, addonNames }
+      type: processNames.GET_QUEUE,
+      defaultResponse: [],
+      data: null
     })
   }
 
-  executeCommand({ line, origin }) {
+  claimQueueItem({ queueItemId, executionId }) {
     return createWorkerProcessRequest({
-      type: processNames.EXECUTE_COMMAND,
+      type: processNames.CLAIM_QUEUE_ITEM,
       defaultResponse: null,
-      data: { line, origin }
+      data: { queueItemId, executionId }
+    })
+  }
+
+  addQueueItem({ line, origin, tab, event = null }) {
+    return createWorkerProcessRequest({
+      type: processNames.ADD_QUEUE_ITEM,
+      defaultResponse: null,
+      data: { line, origin, tab, event }
+    })
+  }
+
+  queueChanged({ queueRevision }) {
+    return createWorkerProcessRequest({
+      type: processNames.QUEUE_CHANGED,
+      defaultResponse: null,
+      data: { queueRevision }
+    })
+  }
+
+  updateTermOpenState({ isTermOpen }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_TERM_OPEN_STATE,
+      defaultResponse: null,
+      data: { isTermOpen }
+    })
+  }
+
+  cancelCurrentQueueItem() {
+    return createWorkerProcessRequest({
+      type: processNames.CANCEL_CURRENT_QUEUE_ITEM,
+      defaultResponse: false,
+      data: null
+    })
+  }
+
+  retryQueueItem({ queueItemId }) {
+    return createWorkerProcessRequest({
+      type: processNames.RETRY_QUEUE_ITEM,
+      defaultResponse: false,
+      data: { queueItemId }
+    })
+  }
+
+  updateQueueItem({ queueItemId, executionId, value }) {
+    const data = executionId ? { queueItemId, executionId, value } : { queueItemId, value }
+
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_QUEUE_ITEM,
+      defaultResponse: null,
+      data
+    })
+  }
+
+  deleteQueueItem({ queueItemId }) {
+    return createWorkerProcessRequest({
+      type: processNames.DELETE_QUEUE_ITEM,
+      defaultResponse: null,
+      data: { queueItemId }
+    })
+  }
+
+  clearQueue() {
+    return createWorkerProcessRequest({
+      type: processNames.CLEAR_QUEUE,
+      defaultResponse: [],
+      data: null
+    })
+  }
+
+  updateCommandProgress({ queueItemId, executionId, command }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_COMMAND_PROGRESS,
+      defaultResponse: null,
+      data: { queueItemId, executionId, command }
     })
   }
 
@@ -199,6 +273,132 @@ class ProcessManager {
       type: processNames.GET_EVENTS,
       defaultResponse: [],
       data: null
+    })
+  }
+
+  getStorageValue({ key }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_STORAGE_VALUE,
+      defaultResponse: null,
+      data: { key }
+    })
+  }
+
+  setStorageValue({ key, value }) {
+    return createWorkerProcessRequest({
+      type: processNames.SET_STORAGE_VALUE,
+      defaultResponse: null,
+      data: { key, value }
+    })
+  }
+
+  getTabsSearch({
+    muted,
+    unmuted,
+    active,
+    lastFocusedWindow,
+    byIncognito,
+    byTitle,
+    byUrl,
+    byWindowId,
+    byGroupId,
+    byTabId
+  }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_TABS_SEARCH,
+      defaultResponse: [],
+      data: {
+        muted,
+        unmuted,
+        active,
+        lastFocusedWindow,
+        byIncognito,
+        byTitle,
+        byUrl,
+        byWindowId,
+        byGroupId,
+        byTabId
+      }
+    })
+  }
+
+  getTab({ tabId }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_TAB,
+      defaultResponse: null,
+      data: { tabId }
+    })
+  }
+
+  getCurrentTab() {
+    return createWorkerProcessRequest({
+      type: processNames.GET_CURRENT_TAB,
+      defaultResponse: null,
+      data: null
+    })
+  }
+
+  createTab({ url, active, wait }) {
+    return createWorkerProcessRequest({
+      type: processNames.CREATE_TAB,
+      defaultResponse: null,
+      data: { url, active, wait }
+    })
+  }
+
+  reloadTab({ tabId, wait }) {
+    return createWorkerProcessRequest({
+      type: processNames.RELOAD_TAB,
+      defaultResponse: null,
+      data: { tabId, wait }
+    })
+  }
+
+  updateTab({ tabId, selected }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_TAB,
+      defaultResponse: null,
+      data: { tabId, selected }
+    })
+  }
+
+  closeTab({ tabId }) {
+    return createWorkerProcessRequest({
+      type: processNames.CLOSE_TAB,
+      defaultResponse: null,
+      data: { tabId }
+    })
+  }
+
+  getWindow({ windowId }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_WINDOW,
+      defaultResponse: null,
+      data: { windowId }
+    })
+  }
+
+  updateWindow({ windowId, focused }) {
+    return createWorkerProcessRequest({
+      type: processNames.UPDATE_WINDOW,
+      defaultResponse: null,
+      data: { windowId, focused }
+    })
+  }
+
+  getTabsHistory({ byTitle, byUrl, startTime, maxResults, endTime }) {
+    return createWorkerProcessRequest({
+      type: processNames.GET_TABS_HISTORY,
+      defaultResponse: [],
+      data: { byTitle, byUrl, startTime, maxResults, endTime }
+    })
+  }
+
+  deleteTabsHistory({ startTime, endTime }) {
+    return createWorkerProcessRequest({
+      type: processNames.DELETE_TABS_HISTORY,
+      defaultResponse: null,
+      data: { startTime, endTime }
     })
   }
 

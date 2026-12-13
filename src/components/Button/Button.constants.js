@@ -11,6 +11,7 @@ export const buttonIconOrientations = {
 }
 
 export const buttonSizes = {
+  SMALL: 'small',
   NORMAL: 'normal',
   LARGE: 'large'
 }

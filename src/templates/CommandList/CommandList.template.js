@@ -2,7 +2,7 @@ import EventListener from '@src/templates/EventListener'
 
 import { outputBase } from '@src/commands'
 import { throwParamsError } from '@src/helpers/command.helpers'
-import { createUUIDv4, debounce } from '@src/helpers/utils.helpers'
+import { createUUIDv4 } from '@src/helpers/utils.helpers'
 import { getCommandListLogs, getCommandListStatus } from './CommandList.helpers'
 
 export class CommandList extends EventListener {
@@ -12,7 +12,6 @@ export class CommandList extends EventListener {
     this._id = createUUIDv4()
     this._nodes = []
     this._shared = metadata
-    this._timerId = null
   }
 
   get status() {
@@ -41,14 +40,15 @@ export class CommandList extends EventListener {
     return this
   }
 
-  async execute() {
-    this._timerId = null
-    const debouncedOnUpdate = debounce(this._onUpdate.bind(this), 50)
-    const registerTimerId = () => (this._timerId = debouncedOnUpdate())
+  async execute({ signal } = {}) {
+    const onUpdate = this._onUpdate.bind(this)
+    const originalNodes = this._nodes
 
-    for (let index = 0; index < this._nodes.length; index++) {
-      const command = this._nodes[index]
-      const previousCommand = this._nodes[index - 1]
+    for (let index = 0; index < originalNodes.length; index++) {
+      if (signal?.aborted) break
+
+      const command = originalNodes[index]
+      const previousCommand = originalNodes[index - 1]
 
       const hasArgsPending = command.hasArgsPending
       const hasPreviousCommand = Boolean(previousCommand)
@@ -56,31 +56,28 @@ export class CommandList extends EventListener {
 
       if (command.failed) break
       command.share(this._shared)
-      command.addEventListener('update', registerTimerId)
-      command.addEventListener('statuschange', registerTimerId)
+      command.addEventListener('update', onUpdate)
 
-      if (!hasPreviousCommand && hasArgsPending) throwParamsError(command)
-      else if (!hasPreviousParams && hasArgsPending) throwParamsError(command)
-      else if (hasArgsPending) await command.executePerLogs(previousCommand)
-      else await command.execute()
+      try {
+        if (!hasPreviousCommand && hasArgsPending) throwParamsError(command)
+        else if (!hasPreviousParams && hasArgsPending) throwParamsError(command)
+        else if (hasArgsPending) await command.executePerLogs(previousCommand, { signal })
+        else await command.execute()
+      } finally {
+        command.removeEventListener('update', onUpdate)
+      }
 
-      command.removeEventListener('update', registerTimerId)
-      command.removeEventListener('statuschange', registerTimerId)
-      if (command.failed) break
+      if (signal?.aborted || command.failed) break
     }
 
-    if (this._timerId === null) return
-    clearTimeout(this._timerId)
-    this._onUpdate()
+    onUpdate()
   }
 
-  hideUntil(id) {
+  cutFrom(id) {
     const indexCut = this._nodes.findIndex(node => node.id === id)
 
     if (indexCut === -1) return
-    this._nodes.forEach((node, index) => {
-      if (index <= indexCut) node.hide()
-    })
+    this._nodes = this._nodes.slice(indexCut)
   }
 
   toJSON(options = {}) {

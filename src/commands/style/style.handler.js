@@ -5,20 +5,23 @@ import { storageKeys } from '@src/constants/storage.constants'
 import { createHelpView } from '@src/helpers/command.helpers'
 import { formatStyle, formatText } from '@src/helpers/format.helpers'
 import { quotify, truncate } from '@src/helpers/string.helpers'
+import { getThemeFromConfig } from '@src/helpers/themes.helpers'
 
 export const styleHandler = async command => {
-  const storage = command.get('storage')
-  const tabId = storage.get(storageKeys.TAB).id
   const P = name => command.props[name]
 
+  const tab = await processManager.getStorageValue({ key: storageKeys.TAB })
+  const tabId = tab.id
+
   if (P`list`) {
-    const config = storage.get(storageKeys.CONFIG)
+    const config = await processManager.getStorageValue({ key: storageKeys.CONFIG })
+    const themes = await processManager.getStorageValue({ key: storageKeys.THEMES })
 
     command.log(['"Searching element styles."'])
     const styledElement = await processManager.getElementStyles(tabId, {
       searchByXpath: P`xpath`,
       searchByProperty: P`style`,
-      theme: config.theme
+      theme: getThemeFromConfig(config, themes)
     })
 
     const formattedStyles = formatStyle(styledElement)
@@ -28,12 +31,13 @@ export const styleHandler = async command => {
   }
 
   if (P`apply`) {
-    const config = storage.get(storageKeys.CONFIG)
+    const config = await processManager.getStorageValue({ key: storageKeys.CONFIG })
+    const themes = await processManager.getStorageValue({ key: storageKeys.THEMES })
 
     const styledElement = await processManager.applyElementStyles(tabId, {
       searchByXpath: P`xpath`,
       styles: P`style`,
-      theme: config.theme
+      theme: getThemeFromConfig(config, themes)
     })
 
     const formattedStyles = formatStyle(styledElement)

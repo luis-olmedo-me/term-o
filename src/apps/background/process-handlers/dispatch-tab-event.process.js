@@ -1,9 +1,8 @@
 import { origins } from '@src/constants/command.constants'
-import { storageKeys } from '@src/constants/storage.constants'
 import { quotify } from '@src/helpers/string.helpers'
+import { addQueueItemToStorage } from '@src/helpers/queue.helpers'
 
-export default async (resolve, _reject, data, { storage, sender }) => {
-  const queue = storage.get(storageKeys.QUEUE)
+export default async (resolve, reject, data, { sender }) => {
   const tab = sender.tab
   const tabId = sender.tab.id
 
@@ -14,7 +13,15 @@ export default async (resolve, _reject, data, { storage, sender }) => {
     params: [quotify(event.id), quotify(event.type), quotify(`T${tabId}`), ...params]
   }
 
-  queue.scheduleAddition(event.line, origins.AUTO, tab, eventData)
-
-  resolve(null)
+  try {
+    await addQueueItemToStorage({
+      line: event.line,
+      origin: origins.AUTO,
+      tab,
+      event: eventData
+    })
+    resolve(null)
+  } catch (error) {
+    reject(error instanceof Error ? error.message : String(error))
+  }
 }

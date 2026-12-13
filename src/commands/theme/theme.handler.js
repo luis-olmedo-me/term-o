@@ -1,22 +1,25 @@
+import processManager from '@src/libs/process-manager'
+
 import { configInputIds } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { defaultColorTheme } from '@src/constants/themes.constants'
 import { createHelpView } from '@src/helpers/command.helpers'
+import { getConfigValueByInputId, updateConfigValueIn } from '@src/helpers/config.helpers'
 import { formatTheme } from '@src/helpers/format.helpers'
 
 export const themeHandler = async command => {
-  const storage = command.get('storage')
   const P = name => command.props[name]
 
   if (P`list`) {
-    const logs = storage.get(storageKeys.THEMES).map(formatTheme)
+    const themes = await processManager.getStorageValue({ key: storageKeys.THEMES })
+    const logs = themes.map(formatTheme)
 
     command.log(...logs)
   }
 
   if (P`current`) {
-    const config = storage.get(storageKeys.CONFIG)
-    const themeName = config.getValueById(configInputIds.THEME_NAME)
+    const config = await processManager.getStorageValue({ key: storageKeys.CONFIG })
+    const themeName = getConfigValueByInputId(config, configInputIds.THEME_NAME)
 
     const log = formatTheme({ name: themeName })
 
@@ -26,13 +29,17 @@ export const themeHandler = async command => {
   if (P`import`) {
     const newTheme = JSON.parse(P`theme-json`)
 
-    const config = storage.get(storageKeys.CONFIG)
-    const alreadyExists = config.themes.some(set => set.name === newTheme.name)
+    const config = await processManager.getStorageValue({ key: storageKeys.CONFIG })
+    const themes = await processManager.getStorageValue({ key: storageKeys.THEMES })
+    const alreadyExists = themes.some(set => set.name === newTheme.name)
 
     if (alreadyExists) throw `The theme "${newTheme.name}" already exists.`
 
-    config.addTheme(newTheme)
-    config.change(configInputIds.THEME_NAME, newTheme.name)
+    const newThemes = themes.concat(newTheme)
+    const newConfig = updateConfigValueIn(config, configInputIds.THEME_NAME, newTheme.name)
+
+    await processManager.setStorageValue({ key: storageKeys.THEMES, value: newThemes })
+    await processManager.setStorageValue({ key: storageKeys.CONFIG, value: newConfig })
 
     const log = formatTheme(newTheme)
 
@@ -42,18 +49,29 @@ export const themeHandler = async command => {
   if (P`delete`) {
     const name = P`name`
 
-    const config = storage.get(storageKeys.CONFIG)
-    const themeName = config.getValueById(configInputIds.THEME_NAME)
+    const config = await processManager.getStorageValue({ key: storageKeys.CONFIG })
+    const themes = await processManager.getStorageValue({ key: storageKeys.THEMES })
+    const themeName = getConfigValueByInputId(config, configInputIds.THEME_NAME)
 
-    const alreadyExists = config.themes.some(set => set.name === name)
+    const alreadyExists = themes.some(set => set.name === name)
     const isDefault = defaultColorTheme.name === name
     const isCurrentTheme = name === themeName
 
     if (isDefault) throw `The theme "${name}" is a default theme that can not be deleted.`
     if (!alreadyExists) throw `The theme "${name}" does not exist.`
 
-    if (isCurrentTheme) config.change(configInputIds.THEME_NAME, defaultColorTheme.name)
-    config.removeTheme(name)
+    const newThemes = themes.filter(theme => theme.name !== name)
+
+    if (isCurrentTheme) {
+      const newConfig = updateConfigValueIn(
+        config,
+        configInputIds.THEME_NAME,
+        defaultColorTheme.name
+      )
+
+      await processManager.setStorageValue({ key: storageKeys.CONFIG, value: newConfig })
+    }
+    await processManager.setStorageValue({ key: storageKeys.THEMES, value: newThemes })
 
     const log = formatTheme({ name })
 
@@ -63,16 +81,19 @@ export const themeHandler = async command => {
   if (P`apply`) {
     const name = P`name`
 
-    const config = storage.get(storageKeys.CONFIG)
-    const themeName = config.getValueById(configInputIds.THEME_NAME)
+    const config = await processManager.getStorageValue({ key: storageKeys.CONFIG })
+    const themes = await processManager.getStorageValue({ key: storageKeys.THEMES })
+    const themeName = getConfigValueByInputId(config, configInputIds.THEME_NAME)
 
-    const alreadyExists = config.themes.some(set => set.name === name)
+    const alreadyExists = themes.some(set => set.name === name)
     const isCurrentTheme = name === themeName
 
     if (!alreadyExists) throw `The theme "${name}" is unrecognized.`
     if (isCurrentTheme) throw `The theme "${name}" is already applied.`
 
-    config.change(configInputIds.THEME_NAME, name)
+    const newConfig = updateConfigValueIn(config, configInputIds.THEME_NAME, name)
+
+    await processManager.setStorageValue({ key: storageKeys.CONFIG, value: newConfig })
 
     const log = formatTheme({ name })
 

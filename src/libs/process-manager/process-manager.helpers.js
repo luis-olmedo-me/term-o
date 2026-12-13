@@ -1,34 +1,30 @@
+import { processNames } from '@src/constants/process.constants'
+import { createMessage, sendMessageRequest } from '@src/helpers/message-transport.helpers'
 import { overwriteMessage } from '@src/helpers/messages.helpers'
 
-const createWorkerRequest = ({ tabId, type, data, defaultResponse }) => {
-  return new Promise((resolve, reject) => {
-    const callback = response => {
-      const lastError = chrome.runtime.lastError
-      const hasData = typeof response?.data !== 'undefined'
+const formatError = error => {
+  const message = error instanceof Error ? error.message : String(error)
+  const errorMessage = overwriteMessage(message)
 
-      if (lastError) {
-        const error = overwriteMessage(lastError.message)
-
-        return reject(error)
-      }
-
-      if (response.status !== 'ok') return reject(response.error)
-
-      resolve(hasData ? response.data : defaultResponse)
-    }
-
-    if (tabId) chrome.tabs.sendMessage(tabId, { type, data }, callback)
-    else chrome.runtime.sendMessage({ type, data }, callback)
-  })
+  return Promise.reject(errorMessage)
 }
+
 export const createWorkerProcessRequest = ({ tabId, type, data, defaultResponse }) => {
-  return new Promise((resolve, reject) => {
-    const callback = data => resolve(data || defaultResponse)
+  const request = createMessage({ type, payload: data ?? {} })
+  const hasTabMessaging = tabId && typeof chrome.tabs?.sendMessage === 'function'
+  const shouldForwardProcess = Boolean(tabId) && !hasTabMessaging
 
-    const createWorker = data => {
-      createWorkerRequest({ tabId, type, data, defaultResponse: {} }).then(callback).catch(reject)
-    }
+  const formatData = data => (typeof data === 'undefined' ? defaultResponse : data)
+  const sendMessage = hasTabMessaging
+    ? (message, callback) => chrome.tabs.sendMessage(tabId, message, callback)
+    : (message, callback) => chrome.runtime.sendMessage(message, callback)
 
-    createWorker({ data })
-  })
+  const routedRequest = shouldForwardProcess
+    ? createMessage({
+        type: processNames.SEND_TO_TAB,
+        payload: { tabId, message: request }
+      })
+    : request
+
+  return sendMessageRequest(sendMessage, routedRequest).then(formatData).catch(formatError)
 }

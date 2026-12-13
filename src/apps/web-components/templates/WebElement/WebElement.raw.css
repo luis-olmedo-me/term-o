@@ -9,13 +9,7 @@
 }
 .global-scroller::-webkit-scrollbar-track {
   cursor: pointer;
-  background-image: linear-gradient(
-    180deg,
-    transparent 5%,
-    rgb(from var(--colors-brightBlack) r g b / 0.2) 10%,
-    rgb(from var(--colors-brightBlack) r g b / 0.2) 90%,
-    transparent 95%
-  );
+  background-color: rgb(from var(--colors-brightBlack) r g b / 0.2);
 }
 .global-scroller::-webkit-scrollbar-thumb {
   cursor: pointer;

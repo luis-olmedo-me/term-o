@@ -11,7 +11,6 @@ export const commandNames = {
   NOTIFY: 'notify',
   OUTPUT: 'output',
   REQUEST: 'request',
-  SEARCH: 'search',
   STORAGE: 'storage',
   STYLE: 'style',
   TABS: 'tabs',

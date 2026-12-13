@@ -19,6 +19,8 @@ class ElementPicker extends WebElement {
     this._isVisible = false
     this._isCanceled = false
 
+    this._listContainerTimeout = null
+
     this._handleOverlayClickRef = this._handleOverlayClick.bind(this)
     this._handleOverlayScrollRef = this._handleOverlayScroll.bind(this)
     this._handleCancelationRef = this._handleCancelation.bind(this)
@@ -71,11 +73,21 @@ class ElementPicker extends WebElement {
     const [posX, posY] = calculatePosition(listContainerElement, event.clientX, event.clientY)
     const isPointAlreadyActive = pointElement.classList.contains('active')
     const isImitationAlreadyActive = imitationElement.classList.contains('active')
+    const isListContainerAlreadyMoving = listContainerElement.classList.contains('moving')
 
     this.$addStyles(listContainerElement, {
       top: `${posY}px`,
       left: `${posX}px`
     })
+
+    if (!isListContainerAlreadyMoving) {
+      listContainerElement.classList.add('moving')
+    }
+
+    clearTimeout(this._listContainerTimeout)
+    this._listContainerTimeout = setTimeout(() => {
+      listContainerElement.classList.remove('moving')
+    }, 200)
 
     this.$addStyles(pointElement, {
       top: `${event.clientY}px`,

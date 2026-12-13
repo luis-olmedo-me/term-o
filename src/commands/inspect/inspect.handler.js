@@ -1,6 +1,5 @@
 import processManager from '@src/libs/process-manager'
 
-import { getTab } from '@src/browser-api/tabs.api'
 import { storageKeys } from '@src/constants/storage.constants'
 import { createHelpView } from '@src/helpers/command.helpers'
 import { formatStringSearch, formatText } from '@src/helpers/format.helpers'
@@ -8,14 +7,15 @@ import { getJSONPathValue } from '@src/helpers/json.helpers'
 import { cleanTabId } from '@src/helpers/tabs.helpers'
 
 export const inspectHandler = async command => {
-  const storage = command.get('storage')
   const P = name => command.props[name]
 
-  let tabId = storage.get(storageKeys.TAB).id
+  const tab = await processManager.getStorageValue({ key: storageKeys.TAB })
+  let tabId = tab.id
 
   if (P`tab-id`) {
     command.log(['"Connecting to the tab."'])
-    const validTab = await getTab({ tabId: cleanTabId(P`tab-id`) })
+    const newTabId = cleanTabId(P`tab-id`)
+    const validTab = await processManager.getTab({ tabId: newTabId })
 
     tabId = validTab.id
   }

@@ -107,10 +107,12 @@ export class Command extends EventListener {
     return this
   }
 
-  async executePerLogs(previousCommand) {
+  async executePerLogs(previousCommand, { signal } = {}) {
     const argsHoldingUp = this.args.filter(arg => arg.isHoldingUp)
 
     for (const log of previousCommand.logs) {
+      if (signal?.aborted) break
+
       const line = renderLine(log)
       const cleanedLine = cleanColors(line)
 
@@ -132,7 +134,7 @@ export class Command extends EventListener {
       await this.execute()
       this.saveLogs()
 
-      if (this.failed) break
+      if (signal?.aborted || this.failed) break
     }
   }
 
@@ -161,7 +163,6 @@ export class Command extends EventListener {
 
   changeStatus(newStatus) {
     this.status = newStatus
-    this.dispatchEvent('statuschange', this)
   }
 
   hide() {

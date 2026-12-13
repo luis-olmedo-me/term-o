@@ -1,5 +1,5 @@
 import storage from '@src/libs/storage'
-import { useCallback, useEffect, useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 
 export const useStorage = ({ key }) => {
   const defaultValue = storage.get(key)
@@ -20,15 +20,5 @@ export const useStorage = ({ key }) => {
     [key]
   )
 
-  const setStateInStorage = useCallback(
-    async value => {
-      const latestValue = storage.get(key)
-      const validatedValue = typeof value === 'function' ? value(latestValue) : value
-
-      storage.set(key, validatedValue)
-    },
-    [key]
-  )
-
-  return [state, setStateInStorage]
+  return state
 }

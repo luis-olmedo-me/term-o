@@ -53,7 +53,7 @@ export const Prompt = ({
   const prompts = useStorage({ key: storageKeys.PROMPTS })
   const config = useStorage({ key: storageKeys.CONFIG })
 
-  const historialSize = getConfigValueByInputId(config.values, configInputIds.HISTORIAL_SIZE)
+  const historialSize = getConfigValueByInputId(config, configInputIds.HISTORIAL_SIZE)
 
   const calculateSuggestion = useDebouncedCallback(
     (value, caret, aliases, addons) => {

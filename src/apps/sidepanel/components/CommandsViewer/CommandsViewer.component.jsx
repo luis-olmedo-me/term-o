@@ -49,18 +49,12 @@ export const CommandsViewer = ({ commands, onRetry }) => {
 
   const config = useStorage({ key: storageKeys.CONFIG })
 
-  const statusIndicator = getConfigValueByInputId(config.values, configInputIds.STATUS_INDICATOR)
-  const hasStatusLight = getConfigValueByInputId(config.values, configInputIds.STATUS_LIGHT)
-  const isTruncated = getConfigValueByInputId(config.values, configInputIds.LINE_TRUNCATION)
-  const hasSeparator = getConfigValueByInputId(config.values, configInputIds.COMMAND_SEPARATOR)
-  const hasAssistedSelection = getConfigValueByInputId(
-    config.values,
-    configInputIds.ASSISTED_SELECTION
-  )
-  const canCopyOnSelection = getConfigValueByInputId(
-    config.values,
-    configInputIds.COPY_ON_SELECTION
-  )
+  const statusIndicator = getConfigValueByInputId(config, configInputIds.STATUS_INDICATOR)
+  const hasStatusLight = getConfigValueByInputId(config, configInputIds.STATUS_LIGHT)
+  const isTruncated = getConfigValueByInputId(config, configInputIds.LINE_TRUNCATION)
+  const hasSeparator = getConfigValueByInputId(config, configInputIds.COMMAND_SEPARATOR)
+  const hasAssistedSelection = getConfigValueByInputId(config, configInputIds.ASSISTED_SELECTION)
+  const canCopyOnSelection = getConfigValueByInputId(config, configInputIds.COPY_ON_SELECTION)
 
   useEffect(
     function listenUpdates() {

@@ -46,15 +46,13 @@ export const Preferences = () => {
   const [selectedSectionId, setSelectedSectionId] = useState(configIds.FUNCTIONALITY)
 
   const configSections = useMemo(() => {
-    const details = buildDetailedConfig(config.values)
+    const details = buildDetailedConfig(config)
     const filteredSections = filterSectionsBy(details, search)
 
     return filteredSections
-  }, [config.values, search])
+  }, [config, search])
 
   const contentRef = useRef(null)
-
-  const theme = getThemeFromConfig(config.values, themes)
 
   const handleScroll = useDebouncedCallback(
     () => {
@@ -67,6 +65,8 @@ export const Preferences = () => {
   )
 
   const sendNotification = (inputName, message, color, icon) => {
+    const theme = getThemeFromConfig(config, themes)
+
     createNotification({
       title: `Term-O | ${inputName}`,
       message,
@@ -111,9 +111,9 @@ export const Preferences = () => {
 
   const handleConfigChange = async (inputId, newValue) => {
     const inputDetails = getConfigDetailsByInputId(inputId)
-    const oldValue = getConfigValueByInputId(config.values, inputId)
+    const oldValue = getConfigValueByInputId(config, inputId)
     const message = getInputMessageByType(inputDetails, oldValue, newValue)
-    const newConfig = updateConfigValueIn(config.values, inputId, newValue)
+    const newConfig = updateConfigValueIn(config, inputId, newValue)
 
     await processManager.setStorageValue({ key: storageKeys.CONFIG, value: newConfig })
     sendNotification(inputDetails.name, message, colorThemeKeys.GREEN, notificationIcons.SUCCESS)

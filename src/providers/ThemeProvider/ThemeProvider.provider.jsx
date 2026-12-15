@@ -15,8 +15,8 @@ export const ThemeProvider = ({ children }) => {
   const config = useStorage({ key: storageKeys.CONFIG })
   const themes = useStorage({ key: storageKeys.THEMES })
 
-  const caretShape = getConfigValueByInputId(config.values, configInputIds.CARET_SHAPE)
-  const theme = getThemeFromConfig(config.values, themes)
+  const caretShape = getConfigValueByInputId(config, configInputIds.CARET_SHAPE)
+  const theme = getThemeFromConfig(config, themes)
 
   return (
     <div

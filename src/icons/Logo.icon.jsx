@@ -9,7 +9,7 @@ const Logo = ({ size, className, monocromatic }) => {
   const config = useStorage({ key: storageKeys.CONFIG })
   const themes = useStorage({ key: storageKeys.THEMES })
 
-  const theme = getThemeFromConfig(config.values, themes)
+  const theme = getThemeFromConfig(config, themes)
   const colors = getColorsByTheme({ theme })
 
   return (

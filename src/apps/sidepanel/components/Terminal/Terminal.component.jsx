@@ -34,7 +34,7 @@ export const Terminal = () => {
   const queue = useStorage({ key: storageKeys.QUEUE })
   const addons = useStorage({ key: storageKeys.ADDONS })
 
-  const rawContext = getConfigValueByInputId(config.values, configInputIds.CONTEXT)
+  const rawContext = getConfigValueByInputId(config, configInputIds.CONTEXT)
 
   const focusOnPrompt = useCallback(() => {
     inputRef.current?.focus()

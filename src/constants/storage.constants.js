@@ -1,4 +1,3 @@
-import StorageConfig from '@src/templates/StorageConfig'
 import StorageQueue from '@src/templates/StorageQueue'
 import StorageSimple from '@src/templates/StorageSimple'
 import StorageTab from '@src/templates/StorageTab'
@@ -46,7 +45,7 @@ export const storageValues = [
     key: storageKeys.CONFIG,
     namespace: storageNamespaces.SYNC,
     defaultValue: configDefaultValues,
-    Template: StorageConfig,
+    Template: StorageSimple,
     json: true
   },
   {

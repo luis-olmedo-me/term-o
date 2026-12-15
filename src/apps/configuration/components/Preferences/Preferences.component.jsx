@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useMemo, useRef, useState } from 'preact/hooks'
 
 import Header from '@configuration/components/Header'
 import SidePanel from '@configuration/components/SidePanel'
@@ -13,6 +13,7 @@ import { notificationIcons } from '@src/constants/notifications.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { colorThemeKeys } from '@src/constants/themes.constants'
 import {
+  buildDetailedConfig,
   getConfigDetailsByInputId,
   getConfigValueByInputId,
   updateConfigValueIn
@@ -43,7 +44,13 @@ export const Preferences = () => {
 
   const [search, setSearch] = useState('')
   const [selectedSectionId, setSelectedSectionId] = useState(configIds.FUNCTIONALITY)
-  const [configSections, setConfigSections] = useState(config.details)
+
+  const configSections = useMemo(() => {
+    const details = buildDetailedConfig(config.values)
+    const filteredSections = filterSectionsBy(details, search)
+
+    return filteredSections
+  }, [config.values, search])
 
   const contentRef = useRef(null)
 
@@ -57,15 +64,6 @@ export const Preferences = () => {
     },
     [],
     100
-  )
-
-  useEffect(
-    function expectForSectionsChanges() {
-      const newSections = filterSectionsBy(config.details, search)
-
-      setConfigSections(newSections)
-    },
-    [config.details, search]
   )
 
   const sendNotification = (inputName, message, color, icon) => {

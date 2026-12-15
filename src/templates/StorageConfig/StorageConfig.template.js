@@ -1,13 +1,10 @@
 import StorageSimple from '@src/templates/StorageSimple'
 
 import { storageKeys } from '@src/constants/storage.constants'
-import { buildDetailedConfig } from '@src/helpers/config.helpers'
 
 export class StorageConfig extends StorageSimple {
   constructor(storageService, props) {
     super(storageService, props)
-
-    this.details = buildDetailedConfig(props.storageValue.value)
 
     this.handleInitRef = this.handleInit.bind(this)
     this.handleThemesChangesRef = this.handleThemesChanges.bind(this)
@@ -17,14 +14,8 @@ export class StorageConfig extends StorageSimple {
 
   get $value() {
     return {
-      values: this.$latest().value,
-      details: this.details
+      values: this.$latest().value
     }
-  }
-
-  $interceptUpdate(newStorageValue) {
-    this.details = buildDetailedConfig(newStorageValue.value)
-    return newStorageValue
   }
 
   handleInit() {

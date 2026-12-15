@@ -1,4 +1,4 @@
-import { claimQueueItemInStorage } from '@src/helpers/queue.helpers'
+import { claimQueueItemInStorage } from '@background/helpers/queue.helpers'
 
 export default async (resolve, reject, data) => {
   const { queueItemId, executionId } = data

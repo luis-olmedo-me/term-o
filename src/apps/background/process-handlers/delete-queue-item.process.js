@@ -1,4 +1,4 @@
-import { deleteQueueItemFromStorage } from '@src/helpers/queue.helpers'
+import { deleteQueueItemFromStorage } from '@background/helpers/queue.helpers'
 
 export default async (resolve, reject, data) => {
   const { queueItemId } = data

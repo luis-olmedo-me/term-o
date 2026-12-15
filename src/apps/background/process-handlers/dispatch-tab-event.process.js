@@ -1,6 +1,6 @@
+import { addQueueItemToStorage } from '@background/helpers/queue.helpers'
 import { origins } from '@src/constants/command.constants'
 import { quotify } from '@src/helpers/string.helpers'
-import { addQueueItemToStorage } from '@src/helpers/queue.helpers'
 
 export default async (resolve, reject, data, { sender }) => {
   const tab = sender.tab

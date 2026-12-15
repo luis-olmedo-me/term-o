@@ -1,5 +1,4 @@
 import StorageSimple from '@src/templates/StorageSimple'
-import StorageTab from '@src/templates/StorageTab'
 
 import { configDefaultValues } from './config.constants'
 import { defaultColorTheme } from './themes.constants'
@@ -79,7 +78,7 @@ export const storageValues = [
     key: storageKeys.TAB,
     namespace: storageNamespaces.SESSION,
     defaultValue: {},
-    Template: StorageTab,
+    Template: StorageSimple,
     json: true
   },
   {

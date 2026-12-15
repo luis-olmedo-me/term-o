@@ -15,6 +15,7 @@ import { origins } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
 import { iconSizes } from '@src/constants/icon.constants'
 import { storageKeys } from '@src/constants/storage.constants'
+import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createContext } from '@src/helpers/contexts.helpers'
 import {
   handleCancelCurrent,
@@ -33,7 +34,7 @@ export const Terminal = () => {
   const queue = useStorage({ key: storageKeys.QUEUE })
   const addons = useStorage({ key: storageKeys.ADDONS })
 
-  const rawContext = config.getValueById(configInputIds.CONTEXT)
+  const rawContext = getConfigValueByInputId(config.values, configInputIds.CONTEXT)
 
   const focusOnPrompt = useCallback(() => {
     inputRef.current?.focus()

@@ -3,11 +3,7 @@ import StorageSimple from '@src/templates/StorageSimple'
 import { configInputIds } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { defaultStyleMeasures, themeModes, themeVariants } from '@src/constants/themes.constants'
-import {
-  buildDetailedConfig,
-  getConfigValueByInputId,
-  updateConfigValueIn
-} from '@src/helpers/config.helpers'
+import { buildDetailedConfig, updateConfigValueIn } from '@src/helpers/config.helpers'
 import { getAccentColors } from '@src/helpers/themes.helpers'
 import { isDarkTheme } from '@src/helpers/utils.helpers'
 
@@ -25,7 +21,7 @@ export class StorageConfig extends StorageSimple {
 
   get $value() {
     return {
-      getValueById: this.getValueById.bind(this),
+      values: this.$latest().value,
       removeTheme: this.removeTheme.bind(this),
       addTheme: this.addTheme.bind(this),
       change: this.change.bind(this),
@@ -47,10 +43,6 @@ export class StorageConfig extends StorageSimple {
   }
   handleThemesChanges() {
     this.$storageService.dispatchEvent(storageKeys.CONFIG, this.$storageService)
-  }
-
-  getValueById(inputId) {
-    return getConfigValueByInputId(this.$latest().value, inputId)
   }
 
   change(inputId, newValue) {

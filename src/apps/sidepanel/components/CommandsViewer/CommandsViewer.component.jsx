@@ -12,6 +12,7 @@ import { configInputIds } from '@src/constants/config.constants'
 import { iconSizes } from '@src/constants/icon.constants'
 import { retryableQueueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
+import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { fillTemplate } from '@src/helpers/string.helpers'
 import { global__scrollable } from '@styles/global.module.scss'
 import { AUTOMATED_COMMAND_LABEL } from './CommandsViewer.constants'
@@ -48,12 +49,18 @@ export const CommandsViewer = ({ commands, onRetry }) => {
 
   const config = useStorage({ key: storageKeys.CONFIG })
 
-  const statusIndicator = config.getValueById(configInputIds.STATUS_INDICATOR)
-  const hasStatusLight = config.getValueById(configInputIds.STATUS_LIGHT)
-  const hasAssistedSelection = config.getValueById(configInputIds.ASSISTED_SELECTION)
-  const isTruncated = config.getValueById(configInputIds.LINE_TRUNCATION)
-  const canCopyOnSelection = config.getValueById(configInputIds.COPY_ON_SELECTION)
-  const hasSeparator = config.getValueById(configInputIds.COMMAND_SEPARATOR)
+  const statusIndicator = getConfigValueByInputId(config.values, configInputIds.STATUS_INDICATOR)
+  const hasStatusLight = getConfigValueByInputId(config.values, configInputIds.STATUS_LIGHT)
+  const isTruncated = getConfigValueByInputId(config.values, configInputIds.LINE_TRUNCATION)
+  const hasSeparator = getConfigValueByInputId(config.values, configInputIds.COMMAND_SEPARATOR)
+  const hasAssistedSelection = getConfigValueByInputId(
+    config.values,
+    configInputIds.ASSISTED_SELECTION
+  )
+  const canCopyOnSelection = getConfigValueByInputId(
+    config.values,
+    configInputIds.COPY_ON_SELECTION
+  )
 
   useEffect(
     function listenUpdates() {

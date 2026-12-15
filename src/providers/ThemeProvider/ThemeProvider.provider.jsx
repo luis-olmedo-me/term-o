@@ -2,6 +2,7 @@ import useStorage from '@src/hooks/useStorage'
 
 import { configInputIds } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
+import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import {
   createCssVariablesFromTheme,
   createImageVariablesFromTheme
@@ -12,7 +13,7 @@ import { provider } from './ThemeProvider.module.scss'
 export const ThemeProvider = ({ children }) => {
   const config = useStorage({ key: storageKeys.CONFIG })
 
-  const caretShape = config.getValueById(configInputIds.CARET_SHAPE)
+  const caretShape = getConfigValueByInputId(config.values, configInputIds.CARET_SHAPE)
 
   return (
     <div

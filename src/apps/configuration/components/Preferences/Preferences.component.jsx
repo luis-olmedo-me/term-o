@@ -11,7 +11,7 @@ import { configIds, configInputIds } from '@src/constants/config.constants'
 import { notificationIcons } from '@src/constants/notifications.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { colorThemeKeys } from '@src/constants/themes.constants'
-import { getConfigDetailsByInputId } from '@src/helpers/config.helpers'
+import { getConfigDetailsByInputId, getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createNotification } from '@src/helpers/web-components.helpers'
 import { global__scrollable } from '@styles/global.module.scss'
 import { sidePanelOptions } from './Preferences.constants'
@@ -93,7 +93,7 @@ export const Preferences = () => {
 
   const handleConfigChange = (inputId, newValue) => {
     const inputDetails = getConfigDetailsByInputId(inputId)
-    const oldValue = config.getValueById(inputId)
+    const oldValue = getConfigValueByInputId(config.values, inputId)
     const message = getInputMessageByType(inputDetails, oldValue, newValue)
 
     sendNotification(inputDetails.name, message, colorThemeKeys.GREEN, notificationIcons.SUCCESS)

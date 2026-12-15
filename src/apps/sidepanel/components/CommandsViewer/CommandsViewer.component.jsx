@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 
-import Button, { buttonVariants } from '@src/components/Button'
-import { buttonSizes } from '@src/components/Button/Button.constants'
+import Button, { buttonSizes, buttonVariants } from '@src/components/Button'
 import ColoredText from '@src/components/ColoredText'
 import useStorage from '@src/hooks/useStorage'
 import Chevron from '@src/icons/Chevron.icon'

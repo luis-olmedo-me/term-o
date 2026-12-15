@@ -8,7 +8,7 @@ import useStorage from '@src/hooks/useStorage'
 import processManager from '@src/libs/process-manager'
 import storage from '@src/libs/storage'
 
-import { configIds, configInputIds } from '@src/constants/config.constants'
+import { configDefaultValues, configIds, configInputIds } from '@src/constants/config.constants'
 import { notificationIcons } from '@src/constants/notifications.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { colorThemeKeys } from '@src/constants/themes.constants'
@@ -84,10 +84,21 @@ export const Preferences = () => {
     onError(null)
 
     try {
-      if (inputId === configInputIds.CLEAR_USER_DATA) storage.reset()
-      if (inputId === configInputIds.RESET_CONFIGURATION) config.reset()
-      if (inputId === configInputIds.EXPORT_CONFIGURATION) storage.export()
-      if (inputId === configInputIds.IMPORT_CONFIGURATION) await handleImportConfig({ onError })
+      if (inputId === configInputIds.CLEAR_USER_DATA) {
+        storage.reset()
+      }
+      if (inputId === configInputIds.EXPORT_CONFIGURATION) {
+        storage.export()
+      }
+      if (inputId === configInputIds.IMPORT_CONFIGURATION) {
+        await handleImportConfig({ onError })
+      }
+      if (inputId === configInputIds.RESET_CONFIGURATION) {
+        await processManager.setStorageValue({
+          key: storageKeys.CONFIG,
+          value: configDefaultValues
+        })
+      }
 
       sendNotification(
         inputDetails.name,

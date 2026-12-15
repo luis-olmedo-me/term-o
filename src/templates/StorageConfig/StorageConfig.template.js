@@ -18,7 +18,6 @@ export class StorageConfig extends StorageSimple {
   get $value() {
     return {
       values: this.$latest().value,
-      reset: this.reset.bind(this),
       details: this.details
     }
   }
@@ -34,9 +33,5 @@ export class StorageConfig extends StorageSimple {
   }
   handleThemesChanges() {
     this.$storageService.dispatchEvent(storageKeys.CONFIG, this.$storageService)
-  }
-
-  reset() {
-    this.$storageService.set(storageKeys.CONFIG, [])
   }
 }

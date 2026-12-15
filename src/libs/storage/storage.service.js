@@ -17,7 +17,6 @@ export class Storage extends EventListener {
     super()
 
     this.initiated = false
-    this.handleStorageChangesRef = this.handleStorageChanges.bind(this)
     this.values = storageValues.reduce((values, { key, defaultValue, namespace, json }) => {
       const storageValue = { value: defaultValue, updatedAt: null }
       const props = { key, namespace, json, storageValue }
@@ -42,7 +41,7 @@ export class Storage extends EventListener {
 
     await Promise.all(promises)
 
-    chrome.storage.onChanged.addListener(this.handleStorageChangesRef)
+    chrome.storage.onChanged.addListener(this.handleStorageChanges)
 
     this.initiated = true
     this.dispatchEvent('init', this)

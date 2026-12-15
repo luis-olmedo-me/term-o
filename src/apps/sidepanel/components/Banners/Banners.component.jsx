@@ -13,21 +13,21 @@ export const Banners = () => {
 
   useEffect(
     function removeBanners() {
-      const timeoutIds = banners.values.map(banner =>
+      const timeoutIds = banners.map(banner =>
         setTimeout(() => removeBannerById(banner.id), BANNER_DURATION)
       )
 
       return () => timeoutIds.forEach(clearTimeout)
     },
-    [banners.values]
+    [banners]
   )
 
-  const hasBanners = banners.values.length > 0
+  const hasBanners = banners.length > 0
 
   return (
     hasBanners && (
       <div className={banners__container}>
-        {banners.values.map(({ id, message, type }) => {
+        {banners.map(({ id, message, type }) => {
           const classNameByType = getClassNameByBannerType(type)
           const IconByType = getIconByBannerType(type)
 

@@ -1,7 +1,7 @@
 import StorageSimple from '@src/templates/StorageSimple'
 
 import { storageKeys } from '@src/constants/storage.constants'
-import { buildDetailedConfig, updateConfigValueIn } from '@src/helpers/config.helpers'
+import { buildDetailedConfig } from '@src/helpers/config.helpers'
 
 export class StorageConfig extends StorageSimple {
   constructor(storageService, props) {
@@ -18,7 +18,6 @@ export class StorageConfig extends StorageSimple {
   get $value() {
     return {
       values: this.$latest().value,
-      change: this.change.bind(this),
       reset: this.reset.bind(this),
       details: this.details
     }
@@ -35,13 +34,6 @@ export class StorageConfig extends StorageSimple {
   }
   handleThemesChanges() {
     this.$storageService.dispatchEvent(storageKeys.CONFIG, this.$storageService)
-  }
-
-  change(inputId, newValue) {
-    const newConfig = updateConfigValueIn(this.$latest().value, inputId, newValue)
-
-    this.$storageService.set(storageKeys.CONFIG, newConfig)
-    this.$storageService.dispatchEvent(`${storageKeys.CONFIG}_${inputId}`, this.$storageService)
   }
 
   reset() {

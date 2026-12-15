@@ -5,15 +5,18 @@ import { storageKeys } from '@src/constants/storage.constants'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import {
   createCssVariablesFromTheme,
-  createImageVariablesFromTheme
+  createImageVariablesFromTheme,
+  getThemeFromConfig
 } from '@src/helpers/themes.helpers'
 import { getClassNameByInputsCaret } from './ThemeProvider.helpers'
 import { provider } from './ThemeProvider.module.scss'
 
 export const ThemeProvider = ({ children }) => {
   const config = useStorage({ key: storageKeys.CONFIG })
+  const themes = useStorage({ key: storageKeys.THEMES })
 
   const caretShape = getConfigValueByInputId(config.values, configInputIds.CARET_SHAPE)
+  const theme = getThemeFromConfig(config.values, themes)
 
   return (
     <div
@@ -22,13 +25,13 @@ export const ThemeProvider = ({ children }) => {
       className={`
         ${provider}
         ${getClassNameByInputsCaret(caretShape)}
-        theme-provider-mode-${config.theme.mode}
-        theme-provider-variant-${config.theme.variant}
+        theme-provider-mode-${theme.mode}
+        theme-provider-variant-${theme.variant}
       `}
     >
       <style>
-        {createCssVariablesFromTheme(config.theme)}
-        {createImageVariablesFromTheme(config.theme)}
+        {createCssVariablesFromTheme(theme)}
+        {createImageVariablesFromTheme(theme)}
       </style>
 
       {children}

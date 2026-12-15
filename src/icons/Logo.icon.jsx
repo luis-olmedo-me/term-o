@@ -3,11 +3,13 @@ import useStorage from '@src/hooks/useStorage'
 import { iconPropType } from '@src/constants/icon.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { getColorsByTheme } from '@src/helpers/icon.helpers'
+import { getThemeFromConfig } from '@src/helpers/themes.helpers'
 
 const Logo = ({ size, className, monocromatic }) => {
   const config = useStorage({ key: storageKeys.CONFIG })
+  const themes = useStorage({ key: storageKeys.THEMES })
 
-  const theme = config.theme
+  const theme = getThemeFromConfig(config.values, themes)
   const colors = getColorsByTheme({ theme })
 
   return (

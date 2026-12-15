@@ -6,6 +6,7 @@ import { configInputIds } from '@src/constants/config.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { setUpHandlers } from '@src/helpers/process.helpers'
+import { createInternalTab } from '@src/helpers/tabs.helpers'
 import { ensureOffscreenIsActive } from './helpers/offscreen.helpers'
 import processHandlers from './process-handlers'
 
@@ -50,8 +51,9 @@ chrome.tabs.onActivated.addListener(async activeInfo => {
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, updatedTab) => {
   if (changeInfo.status !== 'complete') return
   const tab = await getStorageValue(storageKeys.TAB)
+  const internalTab = createInternalTab(updatedTab)
 
-  if (tab.id === tabId) setStorageValue(storageKeys.TAB, updatedTab)
+  if (tab.id === tabId) setStorageValue(storageKeys.TAB, internalTab)
 })
 
 chrome.runtime.onInstalled.addListener(async () => {

@@ -1,5 +1,6 @@
 import { getWindow, updateWindow } from '@src/browser-api/windows.api'
 import { overwriteError } from '@src/helpers/messages.helpers'
+import { createInternalTab } from '@src/helpers/tabs.helpers'
 import { delay, spreadIf } from '@src/helpers/utils.helpers'
 
 export const getTabsSearch = async ({
@@ -29,16 +30,20 @@ export const getTabsSearch = async ({
     })
     .catch(overwriteError)
 
-  return Array.from(tabs).filter(({ windowId, groupId, id, title, url, incognito }) => {
-    if (byIncognito && !incognito) return false
-    if (byTitleRegExp && !byTitleRegExp.test(title)) return false
-    if (byUrlRegExp && !byUrlRegExp.test(url)) return false
-    if (byWindowIdRegExp && !byWindowIdRegExp.test(`W${windowId}`)) return false
-    if (byGroupIdRegExp && !byGroupIdRegExp.test(`G${groupId}`)) return false
-    if (byTabIdRegExp && !byTabIdRegExp.test(`T${id}`)) return false
+  const filteredTabs = Array.from(tabs).filter(
+    ({ windowId, groupId, id, title, url, incognito }) => {
+      if (byIncognito && !incognito) return false
+      if (byTitleRegExp && !byTitleRegExp.test(title)) return false
+      if (byUrlRegExp && !byUrlRegExp.test(url)) return false
+      if (byWindowIdRegExp && !byWindowIdRegExp.test(`W${windowId}`)) return false
+      if (byGroupIdRegExp && !byGroupIdRegExp.test(`G${groupId}`)) return false
+      if (byTabIdRegExp && !byTabIdRegExp.test(`T${id}`)) return false
 
-    return true
-  })
+      return true
+    }
+  )
+
+  return filteredTabs.map(createInternalTab)
 }
 
 export const getTab = async ({ tabId }) => {
@@ -47,16 +52,18 @@ export const getTab = async ({ tabId }) => {
 
   if (!isValidTabId) throw 'No tab id found.'
 
-  return chrome.tabs.get(tabId).catch(overwriteError)
+  const tab = await chrome.tabs.get(tabId).catch(overwriteError)
+
+  return createInternalTab(tab)
 }
 
 export const getCurrentTab = async () => {
   const [tab] = await getTabsSearch({ active: true, lastFocusedWindow: true })
 
-  if (tab) return tab
+  if (tab) return createInternalTab(tab)
   const [defaultTab] = await getTabsSearch({})
 
-  return defaultTab
+  return createInternalTab(defaultTab)
 }
 
 export const createTab = async ({ url, active, wait }) => {
@@ -69,7 +76,7 @@ export const createTab = async ({ url, active, wait }) => {
     }
   }
 
-  return tab
+  return createInternalTab(tab)
 }
 
 export const switchOrCreateTab = async ({ url, active, wait }) => {
@@ -99,17 +106,19 @@ export const reloadTab = async ({ tabId, wait }) => {
     }
   }
 
-  return tab
+  return createInternalTab(tab)
 }
 
-export const updateTab = ({ tabId, selected }) => {
-  return chrome.tabs
-    .update(tabId, {
-      ...spreadIf(selected, { selected: true })
-    })
+export const updateTab = async ({ tabId, selected }) => {
+  const tab = await chrome.tabs
+    .update(tabId, { ...spreadIf(selected, { selected: true }) })
     .catch(overwriteError)
+
+  return createInternalTab(tab)
 }
 
-export const closeTab = ({ tabId }) => {
-  return chrome.tabs.remove(tabId).catch(overwriteError)
+export const closeTab = async ({ tabId }) => {
+  const tab = await chrome.tabs.remove(tabId).catch(overwriteError)
+
+  return createInternalTab(tab)
 }

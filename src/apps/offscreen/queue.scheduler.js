@@ -151,7 +151,7 @@ const executeQueueItem = async queueItem => {
       queueItemId: queueItem.id,
       line: queueItem.line,
       origin: queueItem.origin,
-      tab: tab || {},
+      tab: tab || null,
       context,
       isTermOpen: termOpen,
       event: queueItem.event,
@@ -195,7 +195,7 @@ const executeQueueItem = async queueItem => {
       activeQueueAbortController = null
     }
 
-    if (queueItem.tab && typeof originalTab !== 'undefined') {
+    if (queueItem.tab) {
       try {
         await processManager.setStorageValue({ key: storageKeys.TAB, value: originalTab })
       } catch (error) {

@@ -71,8 +71,8 @@ export const Terminal = () => {
     }
   }
 
-  const currentQueue = getUIQueue(queue.managed)
-  const isQueueInProgress = isQueueItemInProgress(queue.managed)
+  const currentQueue = getUIQueue(queue)
+  const isQueueInProgress = isQueueItemInProgress(queue)
 
   return (
     <div className={terminal} onMouseUp={handleMouseUp}>

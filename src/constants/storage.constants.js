@@ -1,4 +1,3 @@
-import StorageQueue from '@src/templates/StorageQueue'
 import StorageSimple from '@src/templates/StorageSimple'
 import StorageTab from '@src/templates/StorageTab'
 
@@ -87,7 +86,7 @@ export const storageValues = [
     key: storageKeys.QUEUE,
     namespace: storageNamespaces.SESSION,
     defaultValue: [],
-    Template: StorageQueue,
+    Template: StorageSimple,
     json: true
   },
   {

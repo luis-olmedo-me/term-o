@@ -1,4 +1,5 @@
 import EventListener from '@src/templates/EventListener'
+import StorageSimple from '@src/templates/StorageSimple'
 
 import { getStorageValueRaw, setStorageValueRaw } from '@src/browser-api/storage.api'
 import {
@@ -17,18 +18,15 @@ export class Storage extends EventListener {
 
     this.initiated = false
     this.handleStorageChangesRef = this.handleStorageChanges.bind(this)
-    this.values = storageValues.reduce(
-      (values, { key, Template, defaultValue, namespace, json }) => {
-        const storageValue = { value: defaultValue, updatedAt: null }
-        const props = { key, namespace, json, storageValue }
+    this.values = storageValues.reduce((values, { key, defaultValue, namespace, json }) => {
+      const storageValue = { value: defaultValue, updatedAt: null }
+      const props = { key, namespace, json, storageValue }
 
-        return {
-          ...values,
-          [key]: new Template(this, props)
-        }
-      },
-      {}
-    )
+      return {
+        ...values,
+        [key]: new StorageSimple(this, props)
+      }
+    }, {})
   }
 
   async init() {

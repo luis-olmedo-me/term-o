@@ -1,5 +1,3 @@
-import StorageSimple from '@src/templates/StorageSimple'
-
 import { configDefaultValues } from './config.constants'
 import { defaultColorTheme } from './themes.constants'
 
@@ -36,63 +34,54 @@ export const storageValues = [
     key: storageKeys.THEMES,
     namespace: storageNamespaces.SYNC,
     defaultValue: [defaultColorTheme],
-    Template: StorageSimple,
     json: true
   },
   {
     key: storageKeys.CONFIG,
     namespace: storageNamespaces.SYNC,
     defaultValue: configDefaultValues,
-    Template: StorageSimple,
     json: true
   },
   {
     key: storageKeys.ALIASES,
     namespace: storageNamespaces.SYNC,
     defaultValue: [],
-    Template: StorageSimple,
     json: true
   },
   {
     key: storageKeys.EVENTS,
     namespace: storageNamespaces.SYNC,
     defaultValue: [],
-    Template: StorageSimple,
     json: true
   },
   {
     key: storageKeys.ADDONS,
     namespace: storageNamespaces.LOCAL,
     defaultValue: [],
-    Template: StorageSimple,
     json: true
   },
   {
     key: storageKeys.PROMPTS,
     namespace: storageNamespaces.SYNC,
     defaultValue: [],
-    Template: StorageSimple,
     json: true
   },
   {
     key: storageKeys.TAB,
     namespace: storageNamespaces.SESSION,
     defaultValue: {},
-    Template: StorageSimple,
     json: true
   },
   {
     key: storageKeys.QUEUE,
     namespace: storageNamespaces.SESSION,
     defaultValue: [],
-    Template: StorageSimple,
     json: true
   },
   {
     key: storageKeys.BANNERS,
     namespace: storageNamespaces.SESSION,
     defaultValue: [],
-    Template: StorageSimple,
     json: true
   }
 ]

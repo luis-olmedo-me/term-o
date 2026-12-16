@@ -12,18 +12,7 @@ export class StorageSimple {
   }
 
   $update(storageValue) {
-    const isOldUpdateScheme = Boolean(this.$storageValue.version)
     const isDefault = this.$storageValue.updatedAt === null
-
-    // FIXME: Delete after 0.9.4 realese
-    if (isOldUpdateScheme) {
-      const updatedStorageValue = {
-        value: storageValue.value,
-        updatedAt: storageValue.updatedAt || new Date().toISOString()
-      }
-
-      return (this.$storageValue = this.$interceptUpdate(updatedStorageValue))
-    }
 
     if (!isDefault) {
       const currentUpdatedAt = new Date(this.$storageValue.updatedAt)

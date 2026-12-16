@@ -29,6 +29,7 @@ export class Storage extends EventListener {
   }
 
   async init() {
+    const applyChangesRef = this.applyChanges.bind(this)
     const promises = storageValues.map(({ namespace, key, defaultValue, json }) => {
       const defaultStorageValue = { value: defaultValue, updatedAt: null }
 
@@ -41,10 +42,48 @@ export class Storage extends EventListener {
 
     await Promise.all(promises)
 
-    chrome.storage.onChanged.addListener(this.handleStorageChanges)
+    chrome.storage.onChanged.addListener(applyChangesRef)
 
     this.initiated = true
     this.dispatchEvent('init', this)
+  }
+
+  getInstance(storageKey) {
+    return this.values[storageKey]
+  }
+
+  get(storageKey) {
+    return this.getInstance(storageKey).$value
+  }
+
+  set(storageKey, newValue) {
+    if (storageKey in this.values) {
+      const instance = this.getInstance(storageKey)
+      const validValue = typeof newValue === 'function' ? newValue(instance.$value) : newValue
+
+      instance.$update({ value: validValue, updatedAt: new Date().toISOString() })
+      return setStorageValueRaw(instance.$namespace, storageKey, instance.$latest(), instance.$json)
+    }
+  }
+
+  applyChanges(changes) {
+    let hasUpdated = false
+
+    for (let [storageKey, { newValue: compressedValue }] of Object.entries(changes)) {
+      if (!(storageKey in this.values)) return
+      const instance = this.getInstance(storageKey)
+
+      const decompressedValue = decompressFromUTF16(compressedValue)
+      const value = instance.$json ? JSON.parse(decompressedValue) : decompressedValue
+
+      const update = instance.$update(value)
+
+      if (!update) return false
+      this.dispatchEvent(storageKey, this)
+      hasUpdated = true
+    }
+
+    return hasUpdated
   }
 
   reset() {
@@ -85,43 +124,5 @@ export class Storage extends EventListener {
 
       if (canExport) this.set(key, value)
     })
-  }
-
-  get(storageKey) {
-    return this.getInstance(storageKey).$value
-  }
-
-  set(storageKey, newValue) {
-    if (storageKey in this.values) {
-      const instance = this.getInstance(storageKey)
-      const validValue = typeof newValue === 'function' ? newValue(instance.$value) : newValue
-
-      instance.$update({ value: validValue, updatedAt: new Date().toISOString() })
-      return setStorageValueRaw(instance.$namespace, storageKey, instance.$latest(), instance.$json)
-    }
-  }
-
-  getInstance(storageKey) {
-    return this.values[storageKey]
-  }
-
-  handleStorageChanges(changes) {
-    let hasUpdated = false
-
-    for (let [storageKey, { newValue: compressedValue }] of Object.entries(changes)) {
-      if (!(storageKey in this.values)) return
-      const instance = this.getInstance(storageKey)
-
-      const decompressedValue = decompressFromUTF16(compressedValue)
-      const value = instance.$json ? JSON.parse(decompressedValue) : decompressedValue
-
-      const update = instance.$update(value)
-
-      if (!update) return false
-      this.dispatchEvent(storageKey, this)
-      hasUpdated = true
-    }
-
-    return hasUpdated
   }
 }

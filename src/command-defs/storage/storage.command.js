@@ -2,7 +2,7 @@ import CommandDefinition from '@src/models/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { array, options, value } from '@src/helpers/validation-command.helpers'
-import { storageHandler } from './storage.handler'
+import { storageHandler } from '../../apps/offscreen/handled-command-defs/storage.handler'
 
 export default new CommandDefinition({
   name: commandNames.STORAGE,

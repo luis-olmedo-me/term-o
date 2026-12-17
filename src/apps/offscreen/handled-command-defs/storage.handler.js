@@ -1,10 +1,10 @@
 import processManager from '@src/libs/process-manager'
 
+import { getStorageNamespace, isStorageMatch } from '@offscreen/helpers/storage.helpers'
 import { storageKeys } from '@src/constants/storage.constants'
 import { createHelpView } from '@src/helpers/command.helpers'
 import { formatStorageAsString, formatStorageProp, formatText } from '@src/helpers/format.helpers'
 import { cleanTabId } from '@src/helpers/tabs.helpers'
-import { getStorageNamespace, isStorageMatch } from './storage.helpers'
 
 export const storageHandler = async command => {
   const P = name => command.props[name]

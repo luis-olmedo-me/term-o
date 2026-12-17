@@ -29,7 +29,7 @@ export const customColorThemeKeys = {
 }
 
 export const defaultColorTheme = {
-  [colorThemeKeys.NAME]: 'Default Dark Mode',
+  [colorThemeKeys.NAME]: 'Term-O Dark',
   [colorThemeKeys.BACKGROUND]: '#121212',
   [colorThemeKeys.FOREGROUND]: '#ECEDEE',
   [colorThemeKeys.SELECTION_BACKGROUND]: '#27272a',

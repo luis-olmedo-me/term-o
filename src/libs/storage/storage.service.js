@@ -45,12 +45,13 @@ export class Storage extends EventListener {
 
   setState(storageKey, newState) {
     const isNewer = newState.updatedAt >= this.values[storageKey].updatedAt
+    const isDifferent = newState.raw !== this.values[storageKey].raw
 
-    if (isNewer) {
+    if (isNewer && isDifferent) {
       this.values[storageKey] = newState
     }
 
-    return isNewer
+    return isNewer && isDifferent
   }
 
   get(storageKey) {
@@ -78,7 +79,7 @@ export class Storage extends EventListener {
       const decompressedState = decompressFromUTF16(compressedValue)
       const state = json ? JSON.parse(decompressedState) : decompressedState
 
-      const wasUpdated = this.setState(storageKey, state)
+      const wasUpdated = this.setState(storageKey, { ...state, raw: decompressedState })
 
       if (!wasUpdated) return false
       this.dispatchEvent(storageKey, this)

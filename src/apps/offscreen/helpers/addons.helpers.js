@@ -18,8 +18,7 @@ export const convertAddonsToCommands = (addons, executeCode) => {
         const code = await getStorageValueRaw(
           storageNamespaces.LOCAL,
           `addon_${addon.name}_handler`,
-          null,
-          false
+          null
         )
         const logs = await executeCode({ code, props, addonNames })
 

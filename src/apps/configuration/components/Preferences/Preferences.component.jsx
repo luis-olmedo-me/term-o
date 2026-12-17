@@ -1,17 +1,24 @@
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useMemo, useRef, useState } from 'preact/hooks'
 
 import Header from '@configuration/components/Header'
 import SidePanel from '@configuration/components/SidePanel'
 import FieldRenderer from '@src/components/FieldRenderer'
 import useDebouncedCallback from '@src/hooks/useDebouncedCallback'
 import useStorage from '@src/hooks/useStorage'
+import processManager from '@src/libs/process-manager'
 import storage from '@src/libs/storage'
 
-import { configIds, configInputIds } from '@src/constants/config.constants'
+import { configDefaultValues, configIds, configInputIds } from '@src/constants/config.constants'
 import { notificationIcons } from '@src/constants/notifications.constants'
 import { storageKeys } from '@src/constants/storage.constants'
 import { colorThemeKeys } from '@src/constants/themes.constants'
-import { getConfigDetailsByInputId } from '@src/helpers/config.helpers'
+import {
+  buildDetailedConfig,
+  getConfigDetailsByInputId,
+  getConfigValueByInputId,
+  updateConfigValueIn
+} from '@src/helpers/config.helpers'
+import { getThemeFromConfig } from '@src/helpers/themes.helpers'
 import { createNotification } from '@src/helpers/web-components.helpers'
 import { global__scrollable } from '@styles/global.module.scss'
 import { sidePanelOptions } from './Preferences.constants'
@@ -33,10 +40,17 @@ import {
 
 export const Preferences = () => {
   const config = useStorage({ key: storageKeys.CONFIG })
+  const themes = useStorage({ key: storageKeys.THEMES })
 
   const [search, setSearch] = useState('')
   const [selectedSectionId, setSelectedSectionId] = useState(configIds.FUNCTIONALITY)
-  const [configSections, setConfigSections] = useState(config.details)
+
+  const configSections = useMemo(() => {
+    const details = buildDetailedConfig(config)
+    const filteredSections = filterSectionsBy(details, search)
+
+    return filteredSections
+  }, [config, search])
 
   const contentRef = useRef(null)
 
@@ -50,22 +64,15 @@ export const Preferences = () => {
     100
   )
 
-  useEffect(
-    function expectForSectionsChanges() {
-      const newSections = filterSectionsBy(config.details, search)
-
-      setConfigSections(newSections)
-    },
-    [config.details, search]
-  )
-
   const sendNotification = (inputName, message, color, icon) => {
+    const theme = getThemeFromConfig(config, themes)
+
     createNotification({
       title: `Term-O | ${inputName}`,
       message,
       color,
       icon,
-      theme: config.theme
+      theme
     })
   }
 
@@ -75,10 +82,21 @@ export const Preferences = () => {
     onError(null)
 
     try {
-      if (inputId === configInputIds.CLEAR_USER_DATA) storage.reset()
-      if (inputId === configInputIds.RESET_CONFIGURATION) config.reset()
-      if (inputId === configInputIds.EXPORT_CONFIGURATION) storage.export()
-      if (inputId === configInputIds.IMPORT_CONFIGURATION) await handleImportConfig({ onError })
+      if (inputId === configInputIds.CLEAR_USER_DATA) {
+        storage.reset()
+      }
+      if (inputId === configInputIds.EXPORT_CONFIGURATION) {
+        storage.export()
+      }
+      if (inputId === configInputIds.IMPORT_CONFIGURATION) {
+        await handleImportConfig({ onError })
+      }
+      if (inputId === configInputIds.RESET_CONFIGURATION) {
+        await processManager.setStorageValue({
+          key: storageKeys.CONFIG,
+          value: configDefaultValues
+        })
+      }
 
       sendNotification(
         inputDetails.name,
@@ -91,13 +109,14 @@ export const Preferences = () => {
     }
   }
 
-  const handleConfigChange = (inputId, newValue) => {
+  const handleConfigChange = async (inputId, newValue) => {
     const inputDetails = getConfigDetailsByInputId(inputId)
-    const oldValue = config.getValueById(inputId)
+    const oldValue = getConfigValueByInputId(config, inputId)
     const message = getInputMessageByType(inputDetails, oldValue, newValue)
+    const newConfig = updateConfigValueIn(config, inputId, newValue)
 
+    await processManager.setStorageValue({ key: storageKeys.CONFIG, value: newConfig })
     sendNotification(inputDetails.name, message, colorThemeKeys.GREEN, notificationIcons.SUCCESS)
-    config.change(inputId, newValue)
   }
 
   const handleSidebarItemClick = newId => {
@@ -116,7 +135,7 @@ export const Preferences = () => {
 
   return (
     <div className={preferences}>
-      <Header onSearch={handleSearch} theme={config.theme} />
+      <Header onSearch={handleSearch} />
 
       <div className={preferences__content}>
         <SidePanel

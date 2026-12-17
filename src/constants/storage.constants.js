@@ -1,9 +1,3 @@
-import StorageConfig from '@src/templates/StorageConfig'
-import StorageQueue from '@src/templates/StorageQueue'
-import StorageSimple from '@src/templates/StorageSimple'
-import StorageTab from '@src/templates/StorageTab'
-
-import { StorageBanners } from '@src/templates/StorageBanners/StorageBanners.template'
 import { configDefaultValues } from './config.constants'
 import { defaultColorTheme } from './themes.constants'
 
@@ -35,68 +29,54 @@ export const storageKeysNonExportables = [
   storageKeys.ADDONS
 ]
 
-export const storageValues = [
+export const storageDefs = [
   {
     key: storageKeys.THEMES,
     namespace: storageNamespaces.SYNC,
-    defaultValue: [defaultColorTheme],
-    Template: StorageSimple,
-    json: true
+    defaultValue: [defaultColorTheme]
   },
   {
     key: storageKeys.CONFIG,
     namespace: storageNamespaces.SYNC,
-    defaultValue: configDefaultValues,
-    Template: StorageConfig,
-    json: true
+    defaultValue: configDefaultValues
   },
   {
     key: storageKeys.ALIASES,
     namespace: storageNamespaces.SYNC,
-    defaultValue: [],
-    Template: StorageSimple,
-    json: true
+    defaultValue: []
   },
   {
     key: storageKeys.EVENTS,
     namespace: storageNamespaces.SYNC,
-    defaultValue: [],
-    Template: StorageSimple,
-    json: true
+    defaultValue: []
   },
   {
     key: storageKeys.ADDONS,
     namespace: storageNamespaces.LOCAL,
-    defaultValue: [],
-    Template: StorageSimple,
-    json: true
+    defaultValue: []
   },
   {
     key: storageKeys.PROMPTS,
     namespace: storageNamespaces.SYNC,
-    defaultValue: [],
-    Template: StorageSimple,
-    json: true
+    defaultValue: []
   },
   {
     key: storageKeys.TAB,
     namespace: storageNamespaces.SESSION,
-    defaultValue: {},
-    Template: StorageTab,
-    json: true
+    defaultValue: {}
   },
   {
     key: storageKeys.QUEUE,
     namespace: storageNamespaces.SESSION,
-    defaultValue: [],
-    Template: StorageQueue,
-    json: true
+    defaultValue: []
   },
   {
     key: storageKeys.BANNERS,
     namespace: storageNamespaces.SESSION,
-    defaultValue: [],
-    Template: StorageBanners,
-    json: true
+    defaultValue: []
   }
 ]
+
+export const storageDefsNonExportables = storageDefs.filter(({ key }) =>
+  storageKeysNonExportables.includes(key)
+)

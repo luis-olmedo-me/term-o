@@ -1,10 +1,11 @@
 import EventListener from '@src/templates/EventListener'
 
-import { getStorageValueRaw, setStorageValueRaw } from '@src/browser-api/storage.api'
+import { getStorageValue, setStorageValue } from '@src/browser-api/storage.api'
 import {
+  storageDefs,
+  storageDefsNonExportables,
   storageKeysNonExportables,
-  storageKeysNonResetables,
-  storageValues
+  storageKeysNonResetables
 } from '@src/constants/storage.constants'
 import { download, readFileContent } from '@src/helpers/file.helpers'
 import { safeJsonParse } from '@src/helpers/utils.helpers'
@@ -16,42 +17,75 @@ export class Storage extends EventListener {
     super()
 
     this.initiated = false
-    this.handleStorageChangesRef = this.handleStorageChanges.bind(this)
-    this.values = storageValues.reduce(
-      (values, { key, Template, defaultValue, namespace, json }) => {
-        const storageValue = { value: defaultValue, updatedAt: null }
-        const props = { key, namespace, json, storageValue }
+    this.values = storageDefs.reduce((values, { key, defaultValue }) => {
+      const storageValue = { value: defaultValue, updatedAt: null }
 
-        return {
-          ...values,
-          [key]: new Template(this, props)
-        }
-      },
-      {}
-    )
+      return { ...values, [key]: storageValue }
+    }, {})
   }
 
   async init() {
-    const promises = storageValues.map(({ namespace, key, defaultValue, json }) => {
-      const defaultStorageValue = { value: defaultValue, updatedAt: null }
-
-      return getStorageValueRaw(namespace, key, defaultStorageValue, json).then(result => {
-        const isDefault = result.value === defaultValue
-
-        if (!isDefault) this.getInstance(key).$update(result)
-      })
+    const applyChangesRef = this.applyChanges.bind(this)
+    const promises = storageDefs.map(({ key }) => {
+      return getStorageValue(key, { useState: true }).then(result => this.setState(key, result))
     })
 
     await Promise.all(promises)
 
-    chrome.storage.onChanged.addListener(this.handleStorageChangesRef)
+    chrome.storage.onChanged.addListener(applyChangesRef)
 
     this.initiated = true
     this.dispatchEvent('init', this)
   }
 
+  getState(storageKey) {
+    return this.values[storageKey]
+  }
+
+  setState(storageKey, newState) {
+    const isNewer = newState.updatedAt >= this.values[storageKey].updatedAt
+    const isDifferent = newState.raw !== this.values[storageKey].raw
+
+    if (isNewer && isDifferent) {
+      this.values[storageKey] = newState
+    }
+
+    return isNewer && isDifferent
+  }
+
+  get(storageKey) {
+    return this.getState(storageKey).value
+  }
+
+  async set(storageKey, newValue) {
+    if (storageKey in this.values) {
+      const state = this.getState(storageKey)
+      const value = typeof newValue === 'function' ? newValue(state.value) : newValue
+
+      const updatedState = await setStorageValue(storageKey, value)
+
+      this.setState(storageKey, updatedState)
+
+      return updatedState
+    }
+  }
+
+  applyChanges(changes) {
+    for (let [storageKey, { newValue: compressedValue }] of Object.entries(changes)) {
+      if (!(storageKey in this.values)) return
+
+      const decompressedState = decompressFromUTF16(compressedValue)
+      const state = JSON.parse(decompressedState)
+
+      const wasUpdated = this.setState(storageKey, { ...state, raw: decompressedState })
+
+      if (!wasUpdated) return false
+      this.dispatchEvent(storageKey, this)
+    }
+  }
+
   reset() {
-    storageValues.forEach(({ key, defaultValue }) => {
+    storageDefs.forEach(({ key, defaultValue }) => {
       const canReset = !storageKeysNonResetables.includes(key)
 
       if (canReset) this.set(key, defaultValue)
@@ -59,13 +93,10 @@ export class Storage extends EventListener {
   }
 
   export() {
-    const exportables = storageValues.reduce((exportable, { key }) => {
-      const canExport = !storageKeysNonExportables.includes(key)
+    const exportables = storageDefsNonExportables.reduce((exportable, { key }) => {
+      const state = this.getState(key)
 
-      const instance = this.getInstance(key)
-      const value = instance.$latest().value
-
-      return canExport ? { ...exportable, [key]: value } : exportable
+      return { ...exportable, [key]: state.value }
     }, {})
 
     const exportableString = JSON.stringify(exportables)
@@ -88,43 +119,5 @@ export class Storage extends EventListener {
 
       if (canExport) this.set(key, value)
     })
-  }
-
-  get(storageKey) {
-    return this.getInstance(storageKey).$value
-  }
-
-  set(storageKey, newValue) {
-    if (storageKey in this.values) {
-      const instance = this.getInstance(storageKey)
-      const validValue = typeof newValue === 'function' ? newValue(instance.$value) : newValue
-
-      instance.$update({ value: validValue, updatedAt: new Date().toISOString() })
-      return setStorageValueRaw(instance.$namespace, storageKey, instance.$latest(), instance.$json)
-    }
-  }
-
-  getInstance(storageKey) {
-    return this.values[storageKey]
-  }
-
-  handleStorageChanges(changes) {
-    let hasUpdated = false
-
-    for (let [storageKey, { newValue: compressedValue }] of Object.entries(changes)) {
-      if (!(storageKey in this.values)) return
-      const instance = this.getInstance(storageKey)
-
-      const decompressedValue = decompressFromUTF16(compressedValue)
-      const value = instance.$json ? JSON.parse(decompressedValue) : decompressedValue
-
-      const update = instance.$update(value)
-
-      if (!update) return false
-      this.dispatchEvent(storageKey, this)
-      hasUpdated = true
-    }
-
-    return hasUpdated
   }
 }

@@ -1,54 +1,32 @@
-import { storageValues } from '@src/constants/storage.constants'
+import { storageDefs } from '@src/constants/storage.constants'
 import { compressToUTF16, decompressFromUTF16 } from 'lz-string'
 
-export const getStorageValueRaw = async (namespace, key, defaultValue = null, isJSON) => {
+export const getStorageValue = async (key, options = {}) => {
+  const { useState = false, definitions = null } = options
+  const { namespace, defaultValue } = definitions || storageDefs.find(value => value.key === key)
+
   const storage = await chrome.storage[namespace].get(key)
   const value = storage[key]
-  const hasValue = typeof value === 'string'
+  const hasValue = typeof value === 'string' && value !== ''
 
   if (hasValue) {
     const valueDecompressed = decompressFromUTF16(value)
-    const valueSet = isJSON ? JSON.parse(valueDecompressed) : valueDecompressed
+    const state = JSON.parse(valueDecompressed)
 
-    return valueSet
+    return useState ? { ...state, raw: valueDecompressed } : state.value
   }
 
-  return defaultValue
+  return useState ? { value: defaultValue, updatedAt: null, raw: null } : defaultValue
 }
 
-export const setStorageValueRaw = (namespace, key, value, isJSON) => {
-  const valueJson = isJSON ? JSON.stringify(value) : value
-  const valueSet = valueJson !== null ? compressToUTF16(valueJson) : valueJson
+export const setStorageValue = async (key, newValue) => {
+  const state = { value: newValue, updatedAt: Date.now() }
+  const { namespace } = storageDefs.find(value => value.key === key)
 
-  return chrome.storage[namespace].set({ [key]: valueSet })
-}
+  const stringedState = JSON.stringify(state)
+  const compressedState = compressToUTF16(stringedState)
 
-export const deleteStorageValueRaw = (namespace, key) => {
-  return chrome.storage[namespace].remove([key])
-}
+  await chrome.storage[namespace].set({ [key]: compressedState })
 
-export const getStorageValue = async key => {
-  const { namespace, defaultValue, json } = storageValues.find(value => value.key === key)
-
-  const storage = await chrome.storage[namespace].get(key)
-  const value = storage[key]
-  const hasValue = typeof value === 'string'
-
-  if (hasValue && json) {
-    const valueDecompressed = decompressFromUTF16(value)
-    const valueParsed = JSON.parse(valueDecompressed)
-
-    return valueParsed.value
-  }
-
-  return hasValue ? decompressFromUTF16(value) : defaultValue
-}
-
-export const setStorageValue = (key, value) => {
-  const { namespace, json } = storageValues.find(value => value.key === key)
-
-  const valueJson = json ? JSON.stringify({ value, updatedAt: Date.now() }) : value
-  const valueSet = valueJson !== null ? compressToUTF16(valueJson) : valueJson
-
-  return chrome.storage[namespace].set({ [key]: valueSet })
+  return { ...state, raw: stringedState }
 }

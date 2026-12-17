@@ -10,6 +10,7 @@ import { eventNames } from '@sidepanel/constants/events.constants'
 import { configInputIds } from '@src/constants/config.constants'
 import { iconSizes } from '@src/constants/icon.constants'
 import { storageKeys } from '@src/constants/storage.constants'
+import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { insert } from '@src/helpers/string.helpers'
 import { createSuggestion } from './Prompt.helpers'
 import {
@@ -52,7 +53,7 @@ export const Prompt = ({
   const prompts = useStorage({ key: storageKeys.PROMPTS })
   const config = useStorage({ key: storageKeys.CONFIG })
 
-  const historialSize = config.getValueById(configInputIds.HISTORIAL_SIZE)
+  const historialSize = getConfigValueByInputId(config, configInputIds.HISTORIAL_SIZE)
 
   const calculateSuggestion = useDebouncedCallback(
     (value, caret, aliases, addons) => {

@@ -10,11 +10,13 @@ import Close from '@src/icons/Close.icon'
 import Stop from '@src/icons/Stop.icon'
 import processManager from '@src/libs/process-manager'
 
+import { getUIQueue, isQueueItemInProgress } from '@sidepanel/helpers/queue.helpers'
 import { buttonSizes } from '@src/components/Button/Button.constants'
 import { origins } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
 import { iconSizes } from '@src/constants/icon.constants'
 import { storageKeys } from '@src/constants/storage.constants'
+import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createContext } from '@src/helpers/contexts.helpers'
 import {
   handleCancelCurrent,
@@ -33,7 +35,7 @@ export const Terminal = () => {
   const queue = useStorage({ key: storageKeys.QUEUE })
   const addons = useStorage({ key: storageKeys.ADDONS })
 
-  const rawContext = config.getValueById(configInputIds.CONTEXT)
+  const rawContext = getConfigValueByInputId(config, configInputIds.CONTEXT)
 
   const focusOnPrompt = useCallback(() => {
     inputRef.current?.focus()
@@ -69,12 +71,15 @@ export const Terminal = () => {
     }
   }
 
+  const currentQueue = getUIQueue(queue)
+  const isQueueInProgress = isQueueItemInProgress(queue)
+
   return (
     <div className={terminal} onMouseUp={handleMouseUp}>
       <Banners />
 
       <header className={terminal__header}>
-        {queue.isExecuting && (
+        {isQueueInProgress && (
           <Button
             Icon={Stop}
             onClick={handleCancelCurrent}
@@ -104,14 +109,14 @@ export const Terminal = () => {
         />
       </header>
 
-      <CommandsViewer commands={queue.value} onRetry={handleRetry} />
+      <CommandsViewer commands={currentQueue} onRetry={handleRetry} />
 
       <Prompt
         inputRef={inputRef}
         onEnter={handleEnter}
         onBlur={WaitForKeyPressToFocusOnPrompt}
         onFocus={removePromptFocusEvent}
-        loading={queue.isExecuting}
+        loading={isQueueInProgress}
         context={context}
         aliases={aliases}
         addons={addons}

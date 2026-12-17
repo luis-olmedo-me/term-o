@@ -1,4 +1,4 @@
-import { updateQueueItemInStorage } from '@src/helpers/queue.helpers'
+import { updateQueueItemInStorage } from '@background/helpers/queue.helpers'
 
 export default async (resolve, reject, data) => {
   const { queueItemId, executionId, value } = data
@@ -9,8 +9,7 @@ export default async (resolve, reject, data) => {
     !queueItemId ||
     !value ||
     typeof value !== 'object' ||
-    (hasExecutionId &&
-      (typeof executionId !== 'string' || !executionId))
+    (hasExecutionId && (typeof executionId !== 'string' || !executionId))
   ) {
     reject('A valid queue item id and value are required.')
     return

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 
-import Button, { buttonVariants } from '@src/components/Button'
-import { buttonSizes } from '@src/components/Button/Button.constants'
+import Button, { buttonSizes, buttonVariants } from '@src/components/Button'
 import ColoredText from '@src/components/ColoredText'
 import useStorage from '@src/hooks/useStorage'
 import Chevron from '@src/icons/Chevron.icon'
@@ -12,6 +11,7 @@ import { configInputIds } from '@src/constants/config.constants'
 import { iconSizes } from '@src/constants/icon.constants'
 import { retryableQueueStatuses } from '@src/constants/queue.constants'
 import { storageKeys } from '@src/constants/storage.constants'
+import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { fillTemplate } from '@src/helpers/string.helpers'
 import { global__scrollable } from '@styles/global.module.scss'
 import { AUTOMATED_COMMAND_LABEL } from './CommandsViewer.constants'
@@ -48,12 +48,12 @@ export const CommandsViewer = ({ commands, onRetry }) => {
 
   const config = useStorage({ key: storageKeys.CONFIG })
 
-  const statusIndicator = config.getValueById(configInputIds.STATUS_INDICATOR)
-  const hasStatusLight = config.getValueById(configInputIds.STATUS_LIGHT)
-  const hasAssistedSelection = config.getValueById(configInputIds.ASSISTED_SELECTION)
-  const isTruncated = config.getValueById(configInputIds.LINE_TRUNCATION)
-  const canCopyOnSelection = config.getValueById(configInputIds.COPY_ON_SELECTION)
-  const hasSeparator = config.getValueById(configInputIds.COMMAND_SEPARATOR)
+  const statusIndicator = getConfigValueByInputId(config, configInputIds.STATUS_INDICATOR)
+  const hasStatusLight = getConfigValueByInputId(config, configInputIds.STATUS_LIGHT)
+  const isTruncated = getConfigValueByInputId(config, configInputIds.LINE_TRUNCATION)
+  const hasSeparator = getConfigValueByInputId(config, configInputIds.COMMAND_SEPARATOR)
+  const hasAssistedSelection = getConfigValueByInputId(config, configInputIds.ASSISTED_SELECTION)
+  const canCopyOnSelection = getConfigValueByInputId(config, configInputIds.COPY_ON_SELECTION)
 
   useEffect(
     function listenUpdates() {

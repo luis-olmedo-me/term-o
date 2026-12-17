@@ -1,4 +1,4 @@
-import { clearQueueInStorage } from '@src/helpers/queue.helpers'
+import { clearQueueInStorage } from '@background/helpers/queue.helpers'
 
 export default async (resolve, reject) => {
   try {

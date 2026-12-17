@@ -1,4 +1,4 @@
-import { updateQueueItemInStorage } from '@src/helpers/queue.helpers'
+import { updateQueueItemInStorage } from '@background/helpers/queue.helpers'
 
 export default async (resolve, reject, data, { sender }) => {
   const { queueItemId, executionId, command } = data

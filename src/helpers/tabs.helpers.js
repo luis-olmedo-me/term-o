@@ -11,6 +11,7 @@ export const createInternalTab = originalTab => {
     title: originalTab.title || originalTab.url || originalTab.pendingUrl,
     status: originalTab.status,
     windowId: originalTab.windowId,
+    groupId: originalTab.groupId,
     incognito: originalTab.incognito
   }
 }

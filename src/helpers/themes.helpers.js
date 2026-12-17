@@ -26,12 +26,12 @@ export const escapeColors = (value = '') => {
   return value.replaceAll(colorPattern, character => RegExp.escape(character))
 }
 
-export const getAccentColors = (colorThemes, accentName) => {
+export const getAccentColors = (colors, accentName) => {
   const accentNameTitleCase = toTitleCase(accentName)
   const brightAccentName = `bright${accentNameTitleCase}`
 
-  const accent = colorThemes[accentName]
-  const brightAccent = colorThemes[brightAccentName]
+  const accent = colors[accentName]
+  const brightAccent = colors[brightAccentName]
 
   return { accent, brightAccent }
 }
@@ -81,9 +81,6 @@ export const createImageVariablesFromTheme = theme => {
 }
 
 export const getThemeFromConfig = (config, themes) => {
-  const currentThemeName = getConfigValueByInputId(config, configInputIds.THEME_NAME)
-  const currentTheme = themes.find(theme => theme.name === currentThemeName)
-
   const themeName = getConfigValueByInputId(config, configInputIds.THEME_NAME)
   const fontFamily = getConfigValueByInputId(config, configInputIds.FONT_FAMILY)
   const fontVariant = getConfigValueByInputId(config, configInputIds.THEME_VARIANT)
@@ -95,7 +92,6 @@ export const getThemeFromConfig = (config, themes) => {
 
   return {
     ...defaultStyleMeasures,
-    ...currentTheme,
     colors: { ...selectedTheme, ...accentColors },
     font: fontFamily,
     mode: isDarkTheme(selectedTheme.background) ? themeModes.DARK : themeModes.LIGHT,

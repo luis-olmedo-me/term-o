@@ -1,4 +1,5 @@
-import { storageValues } from '@src/constants/storage.constants'
+import { storageDefs } from '@src/constants/storage.constants'
+import { createStorageState } from '@src/helpers/storage.helpers'
 import { compressToUTF16, decompressFromUTF16 } from 'lz-string'
 
 export const getStorageValueRaw = async (namespace, key, defaultValue = null, isJSON) => {
@@ -27,28 +28,32 @@ export const deleteStorageValueRaw = (namespace, key) => {
   return chrome.storage[namespace].remove([key])
 }
 
-export const getStorageValue = async key => {
-  const { namespace, defaultValue, json } = storageValues.find(value => value.key === key)
+export const getStorageValue = async (key, options = {}) => {
+  const { useState = false } = options
+  const { namespace, defaultValue, json } = storageDefs.find(value => value.key === key)
 
   const storage = await chrome.storage[namespace].get(key)
   const value = storage[key]
-  const hasValue = typeof value === 'string'
+  const hasValue = typeof value === 'string' && value !== ''
 
   if (hasValue && json) {
     const valueDecompressed = decompressFromUTF16(value)
-    const valueParsed = JSON.parse(valueDecompressed)
+    const state = JSON.parse(valueDecompressed)
 
-    return valueParsed.value
+    return useState ? state : state.value
   }
 
   return hasValue ? decompressFromUTF16(value) : defaultValue
 }
 
-export const setStorageValue = (key, value) => {
-  const { namespace, json } = storageValues.find(value => value.key === key)
+export const setStorageValue = async (key, newValue) => {
+  const { namespace, json } = storageDefs.find(value => value.key === key)
+  const valueAsRecord = createStorageState(newValue)
 
-  const valueJson = json ? JSON.stringify({ value, updatedAt: Date.now() }) : value
-  const valueSet = valueJson !== null ? compressToUTF16(valueJson) : valueJson
+  const value = json ? JSON.stringify(valueAsRecord) : newValue
+  const valueSet = value !== null ? compressToUTF16(value) : value
 
-  return chrome.storage[namespace].set({ [key]: valueSet })
+  await chrome.storage[namespace].set({ [key]: valueSet })
+
+  return valueAsRecord
 }

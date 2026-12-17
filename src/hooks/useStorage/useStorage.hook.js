@@ -3,14 +3,14 @@ import { useEffect, useState } from 'preact/hooks'
 
 export const useStorage = ({ key }) => {
   const defaultValue = storage.get(key)
-  const [state, setState] = useState(defaultValue)
+  const [value, setValue] = useState(defaultValue)
 
   useEffect(
     function expectStorageChanges() {
-      const handleStorageChanges = updatedStorage => {
-        const newState = updatedStorage.get(key)
+      const handleStorageChanges = () => {
+        const newValue = storage.get(key)
 
-        setState(newState)
+        setValue(newValue)
       }
 
       storage.addEventListener(key, handleStorageChanges)
@@ -20,5 +20,5 @@ export const useStorage = ({ key }) => {
     [key]
   )
 
-  return state
+  return value
 }

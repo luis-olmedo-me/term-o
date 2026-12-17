@@ -1,10 +1,10 @@
 import { setStorageValue } from '@src/browser-api/storage.api'
-import { storageKeys, storageValues } from '@src/constants/storage.constants'
+import { storageDefs, storageKeys } from '@src/constants/storage.constants'
 
 export default async (resolve, reject, data) => {
   const key = data?.key
   const hasValue = Object.prototype.hasOwnProperty.call(data || {}, 'value')
-  const isRegisteredKey = storageValues.some(storageValue => storageValue.key === key)
+  const isRegisteredKey = storageDefs.some(storageValue => storageValue.key === key)
 
   if (key === storageKeys.QUEUE) {
     reject('The command queue must be modified through queue-specific processes.')

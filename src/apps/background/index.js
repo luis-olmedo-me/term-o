@@ -45,7 +45,7 @@ chrome.tabs.onActivated.addListener(async activeInfo => {
   if (!switchTabAutomatically) return
   const tab = await getTab({ tabId: activeInfo.tabId })
 
-  setStorageValue(storageKeys.TAB, tab)
+  await setStorageValue(storageKeys.TAB, tab)
 })
 
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, updatedTab) => {
@@ -53,7 +53,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, updatedTab) => {
   const tab = await getStorageValue(storageKeys.TAB)
   const internalTab = createInternalTab(updatedTab)
 
-  if (tab.id === tabId) setStorageValue(storageKeys.TAB, internalTab)
+  if (tab.id === tabId) await setStorageValue(storageKeys.TAB, internalTab)
 })
 
 chrome.runtime.onInstalled.addListener(async () => {

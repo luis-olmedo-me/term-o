@@ -1,9 +1,9 @@
 import { getStorageValueRaw } from '@src/browser-api/storage.api'
-import { storageValues } from '@src/constants/storage.constants'
+import { storageDefs } from '@src/constants/storage.constants'
 
 export default async (resolve, reject, data) => {
   const key = data?.key
-  const storageValue = storageValues.find(value => value.key === key)
+  const storageValue = storageDefs.find(value => value.key === key)
 
   if (!storageValue) {
     reject(`Unknown storage key "${key}".`)

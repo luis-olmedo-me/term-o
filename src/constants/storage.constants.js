@@ -29,7 +29,7 @@ export const storageKeysNonExportables = [
   storageKeys.ADDONS
 ]
 
-export const storageValues = [
+export const storageDefs = [
   {
     key: storageKeys.THEMES,
     namespace: storageNamespaces.SYNC,
@@ -85,3 +85,7 @@ export const storageValues = [
     json: true
   }
 ]
+
+export const storageDefsNonExportables = storageDefs.filter(({ key }) =>
+  storageKeysNonExportables.includes(key)
+)

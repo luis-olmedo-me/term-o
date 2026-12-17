@@ -1,8 +1,8 @@
 import CommandDefinition from '@src/models/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
+import { colorScheme } from '@src/constants/themes.constants'
 import { options, value } from '@src/helpers/validation-command.helpers'
-import { colorScheme } from './theme.constants'
 import { themeHandler } from './theme.handler'
 
 export default new CommandDefinition({

@@ -1,3 +1,5 @@
+import { schemaTypes } from './validation-schema.constants'
+
 export const colorThemeKeys = {
   NAME: 'name',
   BACKGROUND: 'background',
@@ -26,6 +28,30 @@ export const colorThemeKeys = {
 export const customColorThemeKeys = {
   ACCENT: 'accent',
   BRIGHT_ACCENT: 'brightAccent'
+}
+
+export const colorScheme = {
+  [colorThemeKeys.NAME]: schemaTypes.STRING,
+  [colorThemeKeys.BACKGROUND]: schemaTypes.STRING,
+  [colorThemeKeys.FOREGROUND]: schemaTypes.STRING,
+  [colorThemeKeys.SELECTION_BACKGROUND]: schemaTypes.STRING,
+  [colorThemeKeys.BRIGHT_BLACK]: schemaTypes.STRING,
+  [colorThemeKeys.BRIGHT_BLUE]: schemaTypes.STRING,
+  [colorThemeKeys.BRIGHT_CYAN]: schemaTypes.STRING,
+  [colorThemeKeys.BRIGHT_GREEN]: schemaTypes.STRING,
+  [colorThemeKeys.BRIGHT_PURPLE]: schemaTypes.STRING,
+  [colorThemeKeys.BRIGHT_RED]: schemaTypes.STRING,
+  [colorThemeKeys.BRIGHT_WHITE]: schemaTypes.STRING,
+  [colorThemeKeys.BRIGHT_YELLOW]: schemaTypes.STRING,
+  [colorThemeKeys.CURSOR_COLOR]: schemaTypes.STRING,
+  [colorThemeKeys.BLACK]: schemaTypes.STRING,
+  [colorThemeKeys.BLUE]: schemaTypes.STRING,
+  [colorThemeKeys.CYAN]: schemaTypes.STRING,
+  [colorThemeKeys.GREEN]: schemaTypes.STRING,
+  [colorThemeKeys.PURPLE]: schemaTypes.STRING,
+  [colorThemeKeys.RED]: schemaTypes.STRING,
+  [colorThemeKeys.WHITE]: schemaTypes.STRING,
+  [colorThemeKeys.YELLOW]: schemaTypes.STRING
 }
 
 export const defaultColorTheme = {

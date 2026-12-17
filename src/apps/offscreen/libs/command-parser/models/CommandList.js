@@ -1,10 +1,10 @@
 import EventListener from '@src/models/EventListener'
 
 import { handledCommandDefinitions } from '@offscreen/handled-command-defs'
+import { getCommandListLogs, getCommandListStatus } from '@offscreen/helpers/command.helpers'
 import { commandNames } from '@src/constants/command.constants'
 import { throwParamsError } from '@src/helpers/command.helpers'
 import { createUUIDv4 } from '@src/helpers/utils.helpers'
-import { getCommandListLogs, getCommandListStatus } from '../helpers/command.helpers'
 
 const outputDefinition = handledCommandDefinitions.find(def => def.name === commandNames.OUTPUT)
 

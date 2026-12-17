@@ -35,23 +35,3 @@ export default [
   themeDefinition,
   urlDefinition
 ]
-
-export {
-  addonsDefinition,
-  aliasDefinition,
-  clearDefinition,
-  domDefinition,
-  errorDefinition,
-  eventsDefinition,
-  historyDefinition,
-  inputDefinition,
-  inspectDefinition,
-  notifyDefinition,
-  outputDefinition,
-  requestDefinition,
-  storageDefinition,
-  styleDefinition,
-  tabsDefinition,
-  themeDefinition,
-  urlDefinition
-}

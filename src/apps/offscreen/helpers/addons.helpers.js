@@ -1,6 +1,6 @@
 import CommandBase from '@src/templates/CommandBase'
 
-import { getStorageValueRaw } from '@src/browser-api/storage.api'
+import { getStorageValue } from '@src/browser-api/storage.api'
 import { storageNamespaces } from '@src/constants/storage.constants'
 import { createHelpView } from '@src/helpers/command.helpers'
 
@@ -15,11 +15,9 @@ export const convertAddonsToCommands = (addons, executeCode) => {
 
         if (props.help) return createHelpView(command)
 
-        const code = await getStorageValueRaw(
-          storageNamespaces.LOCAL,
-          `addon_${addon.name}_handler`,
-          null
-        )
+        const code = await getStorageValue(`addon_${addon.name}_handler`, {
+          definitions: { namespace: storageNamespaces.LOCAL, defaultValue: null }
+        })
         const logs = await executeCode({ code, props, addonNames })
 
         command.clearLogs()

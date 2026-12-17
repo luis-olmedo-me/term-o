@@ -1,5 +1,6 @@
-import { storageKeys } from '@src/constants/storage.constants'
 import processManager from '@src/libs/process-manager'
+
+import { storageKeys } from '@src/constants/storage.constants'
 
 export const removeBannerById = async id => {
   const banners = await processManager.getStorageValue({ key: storageKeys.BANNERS })

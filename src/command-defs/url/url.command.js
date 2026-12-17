@@ -2,12 +2,8 @@ import CommandDefinition from '@src/models/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { array, options, value } from '@src/helpers/validation-command.helpers'
-import { urlHandler } from './url.handler'
 
-export default new CommandDefinition({
-  name: commandNames.URL,
-  handler: urlHandler
-})
+export default new CommandDefinition({ name: commandNames.URL })
   .expect({
     name: 'get',
     abbreviation: 'g',

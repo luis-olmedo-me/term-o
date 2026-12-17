@@ -3,12 +3,8 @@ import CommandDefinition from '@src/models/CommandDefinition'
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { tabEventDefinitions } from '@src/constants/options.constants'
 import { array, options, value } from '@src/helpers/validation-command.helpers'
-import { eventsHandler } from './events.handler'
 
-export default new CommandDefinition({
-  name: commandNames.EVENTS,
-  handler: eventsHandler
-})
+export default new CommandDefinition({ name: commandNames.EVENTS })
   .expect({
     name: 'register',
     abbreviation: 'r',

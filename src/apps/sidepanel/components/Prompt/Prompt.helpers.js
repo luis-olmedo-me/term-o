@@ -1,4 +1,4 @@
-import commandDefinitions from '@src/commands-defs'
+import commandDefinitions from '@src/command-defs'
 
 import { commandNames } from '@src/constants/command.constants'
 import { getArgs } from '@src/helpers/arguments.helpers'

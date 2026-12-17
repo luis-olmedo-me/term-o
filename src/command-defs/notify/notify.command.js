@@ -7,12 +7,8 @@ import {
 } from '@src/constants/notifications.constants'
 import { availableUserColors, customColorThemeKeys } from '@src/constants/themes.constants'
 import { options, value } from '@src/helpers/validation-command.helpers'
-import { notifyHandler } from './notify.handler'
 
-export default new CommandDefinition({
-  name: commandNames.NOTIFY,
-  handler: notifyHandler
-})
+export default new CommandDefinition({ name: commandNames.NOTIFY })
   .expect({
     name: 'create',
     abbreviation: 'c',

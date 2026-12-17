@@ -2,12 +2,8 @@ import CommandDefinition from '@src/models/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { array, options, value } from '@src/helpers/validation-command.helpers'
-import { aliasHandler } from './alias.handler'
 
-export default new CommandDefinition({
-  name: commandNames.ALIAS,
-  handler: aliasHandler
-})
+export default new CommandDefinition({ name: commandNames.ALIAS })
   .expect({
     name: 'add',
     abbreviation: 'a',

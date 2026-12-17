@@ -2,12 +2,8 @@ import CommandDefinition from '@src/models/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { array, options, value } from '@src/helpers/validation-command.helpers'
-import { styleHandler } from './style.handler'
 
-export default new CommandDefinition({
-  name: commandNames.STYLE,
-  handler: styleHandler
-})
+export default new CommandDefinition({ name: commandNames.STYLE })
   .expect({
     name: 'list',
     abbreviation: 'l',

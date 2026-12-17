@@ -2,12 +2,8 @@ import CommandDefinition from '@src/models/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { options, value } from '@src/helpers/validation-command.helpers'
-import { inspectHandler } from './inspect.handler'
 
-export default new CommandDefinition({
-  name: commandNames.INSPECT,
-  handler: inspectHandler
-})
+export default new CommandDefinition({ name: commandNames.INSPECT })
   .expect({
     name: 'read',
     abbreviation: 'r',

@@ -3,12 +3,8 @@ import CommandDefinition from '@src/models/CommandDefinition'
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { avaialableDomEvents } from '@src/constants/options.constants'
 import { array, options, value } from '@src/helpers/validation-command.helpers'
-import { domHandler } from './dom.handler'
 
-export default new CommandDefinition({
-  name: commandNames.DOM,
-  handler: domHandler
-})
+export default new CommandDefinition({ name: commandNames.DOM })
   .expect({
     name: 'search',
     abbreviation: 's',

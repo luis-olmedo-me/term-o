@@ -2,12 +2,8 @@ import CommandDefinition from '@src/models/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { options } from '@src/helpers/validation-command.helpers'
-import { outputHandler } from './output.handler'
 
-export default new CommandDefinition({
-  name: commandNames.OUTPUT,
-  handler: outputHandler
-})
+export default new CommandDefinition({ name: commandNames.OUTPUT })
   .expect({
     name: 'log',
     abbreviation: 'l',

@@ -2,12 +2,8 @@ import CommandDefinition from '@src/models/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { options, value } from '@src/helpers/validation-command.helpers'
-import { tabsHandler } from './tabs.handler'
 
-export default new CommandDefinition({
-  name: commandNames.TABS,
-  handler: tabsHandler
-})
+export default new CommandDefinition({ name: commandNames.TABS })
   .expect({
     name: 'list',
     abbreviation: 'l',

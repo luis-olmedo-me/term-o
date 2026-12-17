@@ -2,12 +2,8 @@ import CommandDefinition from '@src/models/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { options } from '@src/helpers/validation-command.helpers'
-import { errorHandler } from './error.handler'
 
-export default new CommandDefinition({
-  name: commandNames.ERROR,
-  handler: errorHandler
-})
+export default new CommandDefinition({ name: commandNames.ERROR })
   .expect({
     name: 'create',
     abbreviation: 'c',

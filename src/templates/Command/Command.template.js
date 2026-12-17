@@ -1,5 +1,5 @@
+import EventListener from '@src/models/EventListener'
 import Argument from '@src/templates/Argument'
-import EventListener from '@src/templates/EventListener'
 
 import { commandStatuses } from '@src/constants/command.constants'
 

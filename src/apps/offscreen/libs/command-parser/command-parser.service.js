@@ -1,7 +1,6 @@
+import EventListener from '@src/models/EventListener'
+
 import { errorDefinition } from '@src/commands'
-
-import EventListener from '@src/templates/EventListener'
-
 import { getArgs, splitBy } from '@src/helpers/arguments.helpers'
 import { getHighestTitleCountInDefinitions } from '@src/helpers/command.helpers'
 import { truncate } from '@src/helpers/string.helpers'

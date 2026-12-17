@@ -1,4 +1,4 @@
-import EventListener from '@src/templates/EventListener'
+import EventListener from '@src/models/EventListener'
 
 import { outputDefinition } from '@src/commands'
 import { throwParamsError } from '@src/helpers/command.helpers'

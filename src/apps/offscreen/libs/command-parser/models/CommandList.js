@@ -3,9 +3,9 @@ import EventListener from '@src/models/EventListener'
 import { outputDefinition } from '@src/commands'
 import { throwParamsError } from '@src/helpers/command.helpers'
 import { createUUIDv4 } from '@src/helpers/utils.helpers'
-import { getCommandListLogs, getCommandListStatus } from './CommandList.helpers'
+import { getCommandListLogs, getCommandListStatus } from '../helpers/command.helpers'
 
-export class CommandList extends EventListener {
+export default class CommandList extends EventListener {
   constructor({ metadata }) {
     super()
 

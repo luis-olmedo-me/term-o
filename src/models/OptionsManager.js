@@ -1,6 +1,6 @@
-import Option from '@src/templates/Option'
+import Option from './Option'
 
-export class OptionsManager {
+export default class OptionsManager {
   constructor() {
     this.values = []
   }
@@ -10,7 +10,9 @@ export class OptionsManager {
   }
 
   add(config) {
-    this.values = this.values.concat(new Option(config))
+    const option = new Option(config)
+
+    this.values = this.values.concat(option)
   }
 
   getValues() {

@@ -1,4 +1,4 @@
-import CommandDefinition from '@src/templates/CommandDefinition'
+import CommandDefinition from '@src/models/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { avaialableDomEvents } from '@src/constants/options.constants'

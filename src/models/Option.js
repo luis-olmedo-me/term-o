@@ -1,4 +1,4 @@
-export class Option {
+export default class Option {
   constructor({
     name,
     value,

@@ -1,7 +1,7 @@
 import { getParamValue } from '@src/helpers/arguments.helpers'
 import { quotify } from '@src/helpers/string.helpers'
 
-export class Argument {
+export default class Argument {
   constructor(value) {
     this.backup = value
     this.value = value

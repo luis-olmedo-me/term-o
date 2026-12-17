@@ -1,9 +1,9 @@
-import Command from '@src/templates/Command'
-import OptionsManager from '@src/templates/OptionsManager'
+import Command from './Command'
+import OptionsManager from './OptionsManager'
 
 import { helpOptionConfig, optionDefaultValues } from '@src/constants/options.constants'
 
-export class CommandDefinition {
+export default class CommandDefinition {
   constructor({ name, handler }) {
     this.name = name
     this.options = new OptionsManager()

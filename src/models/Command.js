@@ -1,8 +1,7 @@
 import EventListener from '@src/models/EventListener'
-import Argument from '@src/templates/Argument'
+import Argument from './Argument'
 
 import { commandStatuses } from '@src/constants/command.constants'
-
 import { buildArgsFromProps } from '@src/helpers/arguments.helpers'
 import { renderLine, throwParamsError } from '@src/helpers/command.helpers'
 import { formatError } from '@src/helpers/format.helpers'
@@ -10,7 +9,7 @@ import { getPropsFromString } from '@src/helpers/options.helpers'
 import { cleanColors } from '@src/helpers/themes.helpers'
 import { createUUIDv4 } from '@src/helpers/utils.helpers'
 
-export class Command extends EventListener {
+export default class Command extends EventListener {
   constructor({ name, options }) {
     super()
 

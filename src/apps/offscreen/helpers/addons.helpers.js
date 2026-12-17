@@ -1,4 +1,4 @@
-import CommandDefinition from '@src/templates/CommandDefinition'
+import CommandDefinition from '@src/models/CommandDefinition'
 
 import { getStorageValue } from '@src/browser-api/storage.api'
 import { storageNamespaces } from '@src/constants/storage.constants'

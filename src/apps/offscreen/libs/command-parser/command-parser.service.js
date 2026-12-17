@@ -1,26 +1,28 @@
-import { errorBase } from '@src/commands'
+import EventListener from '@src/models/EventListener'
+import CommandList from './models/CommandList'
 
-import EventListener from '@src/templates/EventListener'
-
+import { handledCommandDefinitions } from '@offscreen/handled-command-defs'
+import { commandNames } from '@src/constants/command.constants'
 import { getArgs, splitBy } from '@src/helpers/arguments.helpers'
-import { getHighestTitleCountInBases } from '@src/helpers/command.helpers'
+import { getHighestTitleCountInDefinitions } from '@src/helpers/command.helpers'
 import { truncate } from '@src/helpers/string.helpers'
-import { CommandList } from '@src/templates/CommandList'
+
+const errorDefinition = handledCommandDefinitions.find(def => def.name === commandNames.ERROR)
 
 export class CommandParser extends EventListener {
-  constructor(bases) {
+  constructor(definitions) {
     super()
 
-    this.defaultBases = bases
-    this.bases = bases
+    this.defaultDefinitions = definitions
+    this.definitions = definitions
     this.aliases = []
   }
 
-  setExternalBases(externalBases) {
-    if (externalBases.length) this.bases = this.defaultBases.concat(externalBases)
+  useExternalDefinitions(newDefinitions) {
+    if (newDefinitions.length) this.definitions = this.defaultDefinitions.concat(newDefinitions)
   }
 
-  setAliases(aliases) {
+  useAliases(aliases) {
     this.aliases = aliases
   }
 
@@ -29,7 +31,7 @@ export class CommandParser extends EventListener {
     const segments = splitBy(completeLine, '&&')
     const commandChain = new CommandList({
       metadata: {
-        highestTitleCount: getHighestTitleCountInBases(this.bases),
+        highestTitleCount: getHighestTitleCountInDefinitions(this.definitions),
         title: rawCompleteLine
       }
     })
@@ -47,11 +49,11 @@ export class CommandParser extends EventListener {
   _build(fragment) {
     const [name, ...scriptArgs] = getArgs(fragment)
 
-    const base = this.bases.find(base => base.name === name)
+    const definition = this.definitions.find(definition => definition.name === name)
     const cleanedName = name.replace('"', '\\"')
 
-    if (!base) {
-      const error = errorBase.create()
+    if (!definition) {
+      const error = errorDefinition.create()
       const truncatedName = truncate(cleanedName, 30)
 
       error.mock({ create: true, title: `The command "${truncatedName}" is unrecognized.` })
@@ -59,7 +61,7 @@ export class CommandParser extends EventListener {
       return error
     }
 
-    return base.create().prepare(scriptArgs)
+    return definition.create().prepare(scriptArgs)
   }
 
   _solveAliases(script) {

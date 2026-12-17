@@ -1,9 +1,8 @@
 import QueueCommandExecutionError from '@offscreen/errors/QueueCommandExecution'
 import CommandParser from '@offscreen/libs/command-parser'
-import commandBases from '@src/commands'
 import processManager from '@src/libs/process-manager'
 
-import { convertAddonsToCommands } from '@offscreen/helpers/addons.helpers'
+import { convertAddonsToCommandDefs } from '@offscreen/helpers/addons.helpers'
 import { executeNestedCommand } from '@offscreen/helpers/command-execution.helpers'
 import { executeCode } from '@offscreen/helpers/execute-code.helpers'
 import { commandStatuses } from '@src/constants/command.constants'
@@ -13,6 +12,7 @@ import { storageKeys } from '@src/constants/storage.constants'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createContext } from '@src/helpers/contexts.helpers'
 import { createUUIDv4, debounce } from '@src/helpers/utils.helpers'
+import { handledCommandDefinitions } from './handled-command-defs'
 
 let isDraining = false
 let hasPendingSignal = false
@@ -21,7 +21,7 @@ let hasRecoveredQueue = false
 let activeQueueItemId = null
 let activeQueueAbortController = null
 
-const commandParser = new CommandParser(commandBases)
+const commandParser = new CommandParser(handledCommandDefinitions)
 
 export const executeQueueCommand = async data => {
   const { queueItemId, executionId, line, context, isTermOpen, origin, event, signal } = data
@@ -38,10 +38,10 @@ export const executeQueueCommand = async data => {
         isTermOpen
       })
     )
-  const externalBases = convertAddonsToCommands(addons, executeAddonCode)
+  const externalDefinitions = convertAddonsToCommandDefs(addons, executeAddonCode)
 
-  commandParser.setAliases(aliases)
-  commandParser.setExternalBases(externalBases)
+  commandParser.useAliases(aliases)
+  commandParser.useExternalDefinitions(externalDefinitions)
 
   const commandList = commandParser.read(line)
 

@@ -1,4 +1,4 @@
-import EventListener from '@src/templates/EventListener'
+import EventListener from '@src/models/EventListener'
 
 import { getStorageValue, setStorageValue } from '@src/browser-api/storage.api'
 import {

@@ -59,6 +59,7 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       '@styles': resolve(__dirname, 'src/styles'),
+      '@content': resolve(__dirname, 'src/apps/content'),
       '@sidepanel': resolve(__dirname, 'src/apps/sidepanel'),
       '@offscreen': resolve(__dirname, 'src/apps/offscreen'),
       '@background': resolve(__dirname, 'src/apps/background'),

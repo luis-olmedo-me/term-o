@@ -33,56 +33,47 @@ export const storageDefs = [
   {
     key: storageKeys.THEMES,
     namespace: storageNamespaces.SYNC,
-    defaultValue: [defaultColorTheme],
-    json: true
+    defaultValue: [defaultColorTheme]
   },
   {
     key: storageKeys.CONFIG,
     namespace: storageNamespaces.SYNC,
-    defaultValue: configDefaultValues,
-    json: true
+    defaultValue: configDefaultValues
   },
   {
     key: storageKeys.ALIASES,
     namespace: storageNamespaces.SYNC,
-    defaultValue: [],
-    json: true
+    defaultValue: []
   },
   {
     key: storageKeys.EVENTS,
     namespace: storageNamespaces.SYNC,
-    defaultValue: [],
-    json: true
+    defaultValue: []
   },
   {
     key: storageKeys.ADDONS,
     namespace: storageNamespaces.LOCAL,
-    defaultValue: [],
-    json: true
+    defaultValue: []
   },
   {
     key: storageKeys.PROMPTS,
     namespace: storageNamespaces.SYNC,
-    defaultValue: [],
-    json: true
+    defaultValue: []
   },
   {
     key: storageKeys.TAB,
     namespace: storageNamespaces.SESSION,
-    defaultValue: {},
-    json: true
+    defaultValue: {}
   },
   {
     key: storageKeys.QUEUE,
     namespace: storageNamespaces.SESSION,
-    defaultValue: [],
-    json: true
+    defaultValue: []
   },
   {
     key: storageKeys.BANNERS,
     namespace: storageNamespaces.SESSION,
-    defaultValue: [],
-    json: true
+    defaultValue: []
   }
 ]
 

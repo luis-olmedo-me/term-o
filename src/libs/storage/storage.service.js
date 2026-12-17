@@ -8,7 +8,6 @@ import {
   storageKeysNonResetables
 } from '@src/constants/storage.constants'
 import { download, readFileContent } from '@src/helpers/file.helpers'
-import { getStorageDefs } from '@src/helpers/storage.helpers'
 import { safeJsonParse } from '@src/helpers/utils.helpers'
 import { safeDecompress } from '@src/helpers/zip.helpers'
 import { compressToUTF16, decompressFromUTF16 } from 'lz-string'
@@ -74,10 +73,9 @@ export class Storage extends EventListener {
   applyChanges(changes) {
     for (let [storageKey, { newValue: compressedValue }] of Object.entries(changes)) {
       if (!(storageKey in this.values)) return
-      const { json } = getStorageDefs(storageKey)
 
       const decompressedState = decompressFromUTF16(compressedValue)
-      const state = json ? JSON.parse(decompressedState) : decompressedState
+      const state = JSON.parse(decompressedState)
 
       const wasUpdated = this.setState(storageKey, { ...state, raw: decompressedState })
 

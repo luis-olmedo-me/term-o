@@ -1,55 +1,55 @@
-import addonsBase from './addons/addons.command'
-import aliasBase from './alias/alias.command'
-import clearBase from './clear/clear.command'
-import domBase from './dom/dom.command'
-import errorBase from './error/error.command'
-import eventsBase from './events/events.command'
-import historyBase from './history/history.command'
-import inputBase from './input/input.command'
-import inspectBase from './inspect/inspect.command'
-import notifyBase from './notify/notify.command'
-import outputBase from './output/output.command'
-import requestBase from './request/request.command'
-import storageBase from './storage/storage.command'
-import styleBase from './style/style.command'
-import tabsBase from './tabs/tabs.command'
-import themeBase from './theme/theme.command'
-import urlBase from './url/url.command'
+import addonsDefinition from './addons/addons.command'
+import aliasDefinition from './alias/alias.command'
+import clearDefinition from './clear/clear.command'
+import domDefinition from './dom/dom.command'
+import errorDefinition from './error/error.command'
+import eventsDefinition from './events/events.command'
+import historyDefinition from './history/history.command'
+import inputDefinition from './input/input.command'
+import inspectDefinition from './inspect/inspect.command'
+import notifyDefinition from './notify/notify.command'
+import outputDefinition from './output/output.command'
+import requestDefinition from './request/request.command'
+import storageDefinition from './storage/storage.command'
+import styleDefinition from './style/style.command'
+import tabsDefinition from './tabs/tabs.command'
+import themeDefinition from './theme/theme.command'
+import urlDefinition from './url/url.command'
 
 export default [
-  addonsBase,
-  aliasBase,
-  clearBase,
-  domBase,
-  eventsBase,
-  historyBase,
-  inputBase,
-  inspectBase,
-  notifyBase,
-  requestBase,
-  storageBase,
-  styleBase,
-  tabsBase,
-  themeBase,
-  urlBase
+  addonsDefinition,
+  aliasDefinition,
+  clearDefinition,
+  domDefinition,
+  eventsDefinition,
+  historyDefinition,
+  inputDefinition,
+  inspectDefinition,
+  notifyDefinition,
+  requestDefinition,
+  storageDefinition,
+  styleDefinition,
+  tabsDefinition,
+  themeDefinition,
+  urlDefinition
 ]
 
 export {
-  addonsBase,
-  aliasBase,
-  clearBase,
-  domBase,
-  errorBase,
-  eventsBase,
-  historyBase,
-  inputBase,
-  inspectBase,
-  notifyBase,
-  outputBase,
-  requestBase,
-  storageBase,
-  styleBase,
-  tabsBase,
-  themeBase,
-  urlBase
+  addonsDefinition,
+  aliasDefinition,
+  clearDefinition,
+  domDefinition,
+  errorDefinition,
+  eventsDefinition,
+  historyDefinition,
+  inputDefinition,
+  inspectDefinition,
+  notifyDefinition,
+  outputDefinition,
+  requestDefinition,
+  storageDefinition,
+  styleDefinition,
+  tabsDefinition,
+  themeDefinition,
+  urlDefinition
 }

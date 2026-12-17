@@ -1,8 +1,8 @@
 import CommandParser from '@offscreen/libs/command-parser'
-import commandBases from '@src/commands'
+import commandDefinitions from '@src/commands'
 import processManager from '@src/libs/process-manager'
 
-import { convertAddonsToCommands } from '@offscreen/helpers/addons.helpers'
+import { convertAddonsToCommandDefs } from '@offscreen/helpers/addons.helpers'
 import { executeCode } from '@offscreen/helpers/execute-code.helpers'
 import { origins } from '@src/constants/command.constants'
 import { configInputIds } from '@src/constants/config.constants'
@@ -10,7 +10,7 @@ import { storageKeys } from '@src/constants/storage.constants'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createContext } from '@src/helpers/contexts.helpers'
 
-const commandParser = new CommandParser(commandBases)
+const commandParser = new CommandParser(commandDefinitions)
 
 export const executeNestedCommand = async ({ line, origin, isTermOpen }) => {
   if (typeof line !== 'string' || !line || !Object.values(origins).includes(origin)) {
@@ -32,11 +32,11 @@ export const executeNestedCommand = async ({ line, origin, isTermOpen }) => {
     )
   }
 
-  const externalBases = convertAddonsToCommands(addons, executeAddonCode)
+  const externalDefinitions = convertAddonsToCommandDefs(addons, executeAddonCode)
   const contextInput = getConfigValueByInputId(config, configInputIds.CONTEXT)
 
-  commandParser.setAliases(aliases)
-  commandParser.setExternalBases(externalBases)
+  commandParser.useAliases(aliases)
+  commandParser.useExternalDefinitions(externalDefinitions)
 
   const commandList = commandParser.read(line)
   const context = createContext(contextInput, tab)

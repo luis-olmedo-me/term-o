@@ -1,6 +1,6 @@
 import EventListener from '@src/templates/EventListener'
 
-import { outputBase } from '@src/commands'
+import { outputDefinition } from '@src/commands'
 import { throwParamsError } from '@src/helpers/command.helpers'
 import { createUUIDv4 } from '@src/helpers/utils.helpers'
 import { getCommandListLogs, getCommandListStatus } from './CommandList.helpers'
@@ -33,7 +33,7 @@ export class CommandList extends EventListener {
   }
 
   preloadParams(params) {
-    const preCommand = outputBase.create().mock({ log: true, value: params })
+    const preCommand = outputDefinition.create().mock({ log: true, value: params })
 
     this._nodes = [preCommand, ...this._nodes]
 

@@ -1,10 +1,10 @@
-import CommandBase from '@src/templates/CommandBase'
+import CommandDefinition from '@src/templates/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { options, value } from '@src/helpers/validation-command.helpers'
 import { historyHandler } from './history.handler'
 
-export default new CommandBase({
+export default new CommandDefinition({
   name: commandNames.HISTORY,
   handler: historyHandler
 })

@@ -23,10 +23,10 @@ const getHighestTitleCountInSection = (sectionNames, options) => {
   }, 0)
 }
 
-export const getHighestTitleCountInBases = bases => {
-  return bases.reduce((max, base) => {
-    const options = base.options
-    const helpSectionsNames = base.options.getHelpSectionsAvailable()
+export const getHighestTitleCountInDefinitions = definitions => {
+  return definitions.reduce((max, definition) => {
+    const options = definition.options
+    const helpSectionsNames = definition.options.getHelpSectionsAvailable()
     const highestTitleCountInSection = getHighestTitleCountInSection(helpSectionsNames, options)
 
     return max < highestTitleCountInSection ? highestTitleCountInSection : max

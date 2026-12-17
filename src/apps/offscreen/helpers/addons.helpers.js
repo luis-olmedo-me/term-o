@@ -1,14 +1,14 @@
-import CommandBase from '@src/templates/CommandBase'
+import CommandDefinition from '@src/templates/CommandDefinition'
 
 import { getStorageValue } from '@src/browser-api/storage.api'
 import { storageNamespaces } from '@src/constants/storage.constants'
 import { createHelpView } from '@src/helpers/command.helpers'
 
-export const convertAddonsToCommands = (addons, executeCode) => {
+export const convertAddonsToCommandDefs = (addons, executeCode) => {
   const addonNames = addons.map(addon => addon.name)
 
   return addons.map(addon => {
-    const commandBase = new CommandBase({
+    const commandDefinition = new CommandDefinition({
       name: addon.name,
       handler: async command => {
         const props = command.props
@@ -26,7 +26,7 @@ export const convertAddonsToCommands = (addons, executeCode) => {
     })
 
     addon.options.forEach(option => {
-      commandBase.expect({
+      commandDefinition.expect({
         name: option.name,
         abbreviation: option.abbreviation,
         type: option.type,
@@ -38,6 +38,6 @@ export const convertAddonsToCommands = (addons, executeCode) => {
       })
     })
 
-    return commandBase
+    return commandDefinition
   })
 }

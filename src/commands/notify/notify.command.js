@@ -1,4 +1,4 @@
-import CommandBase from '@src/templates/CommandBase'
+import CommandDefinition from '@src/templates/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import {
@@ -9,7 +9,7 @@ import { availableUserColors, customColorThemeKeys } from '@src/constants/themes
 import { options, value } from '@src/helpers/validation-command.helpers'
 import { notifyHandler } from './notify.handler'
 
-export default new CommandBase({
+export default new CommandDefinition({
   name: commandNames.NOTIFY,
   handler: notifyHandler
 })

@@ -2,7 +2,7 @@ import { helpOptionConfig, optionDefaultValues } from '@src/constants/options.co
 import Command from '@src/templates/Command'
 import OptionsManager from '@src/templates/OptionsManager'
 
-export class CommandBase {
+export class CommandDefinition {
   constructor({ name, handler }) {
     this.name = name
     this.options = new OptionsManager()

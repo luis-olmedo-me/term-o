@@ -1,11 +1,11 @@
-import CommandBase from '@src/templates/CommandBase'
+import CommandDefinition from '@src/templates/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { tabEventDefinitions } from '@src/constants/options.constants'
 import { array, options, value } from '@src/helpers/validation-command.helpers'
 import { eventsHandler } from './events.handler'
 
-export default new CommandBase({
+export default new CommandDefinition({
   name: commandNames.EVENTS,
   handler: eventsHandler
 })

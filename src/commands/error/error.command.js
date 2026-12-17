@@ -1,10 +1,10 @@
-import CommandBase from '@src/templates/CommandBase'
+import CommandDefinition from '@src/templates/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { options } from '@src/helpers/validation-command.helpers'
 import { errorHandler } from './error.handler'
 
-export default new CommandBase({
+export default new CommandDefinition({
   name: commandNames.ERROR,
   handler: errorHandler
 })

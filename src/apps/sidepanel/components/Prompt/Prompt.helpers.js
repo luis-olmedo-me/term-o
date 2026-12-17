@@ -1,4 +1,4 @@
-import commands from '@src/commands'
+import commandDefinitions from '@src/commands-defs'
 
 import { commandNames } from '@src/constants/command.constants'
 import { getArgs } from '@src/helpers/arguments.helpers'
@@ -69,7 +69,7 @@ export const createSuggestion = (value, caret, aliases, addons) => {
   const restArgsStart = argsStart.slice(1, -1)
   const restArgsEnd = argsEnd.slice(1)
   const firstArgStart = argsStart.at(0) ?? ''
-  const command = commands.find(base => base.name === firstArgStart)
+  const command = commandDefinitions.find(base => base.name === firstArgStart)
   const addon = addons.find(addon => addon.name === firstArgStart)
 
   if (addon)

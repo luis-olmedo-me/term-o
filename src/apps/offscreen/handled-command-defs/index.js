@@ -1,4 +1,4 @@
-import commandDefinitions from '@src/commands'
+import commandDefinitions from '@src/commands-defs'
 
 const handlerModules = import.meta.glob('./*.handler.js', { eager: true })
 let errors = []

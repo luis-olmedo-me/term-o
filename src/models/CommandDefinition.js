@@ -54,4 +54,15 @@ export default class CommandDefinition {
 
     return this.handler ? newCommand.addEventListener('execute', this.handler) : newCommand
   }
+
+  addExecutionHandler(handler) {
+    this.handler = handler
+  }
+
+  copy() {
+    const newDefinition = new CommandDefinition({ name: this.name, handler: this.handler })
+    newDefinition.options = this.options.copy()
+
+    return newDefinition
+  }
 }

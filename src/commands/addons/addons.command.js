@@ -2,12 +2,8 @@ import CommandDefinition from '@src/models/CommandDefinition'
 
 import { commandNames, commandTypes, helpSections } from '@src/constants/command.constants'
 import { options } from '@src/helpers/validation-command.helpers'
-import { addonsHandler } from './addons.handler'
 
-export default new CommandDefinition({
-  name: commandNames.ADDONS,
-  handler: addonsHandler
-})
+export default new CommandDefinition({ name: commandNames.ADDONS })
   .expect({
     name: 'delete',
     abbreviation: 'd',

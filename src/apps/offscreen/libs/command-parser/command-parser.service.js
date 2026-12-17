@@ -1,10 +1,13 @@
 import EventListener from '@src/models/EventListener'
 import CommandList from './models/CommandList'
 
-import { errorDefinition } from '@src/commands'
+import { handledCommandDefinitions } from '@offscreen/handled-command-defs'
+import { commandNames } from '@src/constants/command.constants'
 import { getArgs, splitBy } from '@src/helpers/arguments.helpers'
 import { getHighestTitleCountInDefinitions } from '@src/helpers/command.helpers'
 import { truncate } from '@src/helpers/string.helpers'
+
+const errorDefinition = handledCommandDefinitions.find(def => def.name === commandNames.ERROR)
 
 export class CommandParser extends EventListener {
   constructor(definitions) {

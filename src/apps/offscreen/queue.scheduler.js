@@ -1,6 +1,5 @@
 import QueueCommandExecutionError from '@offscreen/errors/QueueCommandExecution'
 import CommandParser from '@offscreen/libs/command-parser'
-import commandDefinitions from '@src/commands'
 import processManager from '@src/libs/process-manager'
 
 import { convertAddonsToCommandDefs } from '@offscreen/helpers/addons.helpers'
@@ -13,6 +12,7 @@ import { storageKeys } from '@src/constants/storage.constants'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createContext } from '@src/helpers/contexts.helpers'
 import { createUUIDv4, debounce } from '@src/helpers/utils.helpers'
+import { handledCommandDefinitions } from './handled-command-defs'
 
 let isDraining = false
 let hasPendingSignal = false
@@ -21,7 +21,7 @@ let hasRecoveredQueue = false
 let activeQueueItemId = null
 let activeQueueAbortController = null
 
-const commandParser = new CommandParser(commandDefinitions)
+const commandParser = new CommandParser(handledCommandDefinitions)
 
 export const executeQueueCommand = async data => {
   const { queueItemId, executionId, line, context, isTermOpen, origin, event, signal } = data

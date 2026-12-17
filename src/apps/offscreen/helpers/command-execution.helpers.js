@@ -1,7 +1,7 @@
 import CommandParser from '@offscreen/libs/command-parser'
-import commandDefinitions from '@src/commands'
 import processManager from '@src/libs/process-manager'
 
+import { handledCommandDefinitions } from '@offscreen/handled-command-defs'
 import { convertAddonsToCommandDefs } from '@offscreen/helpers/addons.helpers'
 import { executeCode } from '@offscreen/helpers/execute-code.helpers'
 import { origins } from '@src/constants/command.constants'
@@ -10,7 +10,7 @@ import { storageKeys } from '@src/constants/storage.constants'
 import { getConfigValueByInputId } from '@src/helpers/config.helpers'
 import { createContext } from '@src/helpers/contexts.helpers'
 
-const commandParser = new CommandParser(commandDefinitions)
+const commandParser = new CommandParser(handledCommandDefinitions)
 
 export const executeNestedCommand = async ({ line, origin, isTermOpen }) => {
   if (typeof line !== 'string' || !line || !Object.values(origins).includes(origin)) {
